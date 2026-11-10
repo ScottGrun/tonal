@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { login } from '../spotify/auth';
 import s from './Screens.module.css';
+import { SignInTutorial } from './SignInTutorial';
 
 export function PageMessage({ children }: { children: ReactNode }) {
   return (
@@ -26,7 +27,8 @@ export function LoginScreen() {
     );
   }
   return (
-    <main className={s.center}>
+    <main className={s.loginPage}>
+      <div className={s.hero}>
       <div className={s.wordmark}>TONAL</div>
       <div className={s.bars} aria-hidden="true">
         {[0.3, 0.55, 0.4, 0.8, 0.62, 0.35, 0.7, 0.48].map((h, i) => (
@@ -45,6 +47,8 @@ export function LoginScreen() {
         Sign-in happens on Spotify, so TONAL never sees your password. It only asks to read your playlists,
         create new ones, and play music in this browser.
       </p>
+      </div>
+      <SignInTutorial />
     </main>
   );
 }

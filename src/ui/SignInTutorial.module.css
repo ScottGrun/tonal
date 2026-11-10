@@ -1,0 +1,269 @@
+.section {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 28px 72px;
+  box-sizing: border-box;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 14px;
+  text-align: left;
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  text-align: left;
+}
+@media (max-width: 760px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 18px;
+}
+.art {
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.cap {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-text);
+}
+.text {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Step 1 */
+.tiles {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.tileWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tile {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: var(--groove);
+  box-sizing: border-box;
+}
+.tileHot {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  background: var(--line-strong);
+}
+.nameBar {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line-strong);
+}
+
+/* Step 2 */
+.faders {
+  display: flex;
+  gap: 28px;
+  height: 126px;
+}
+.fader {
+  position: relative;
+  width: 44px;
+  height: 100%;
+}
+.groove {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--groove);
+}
+.ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tick {
+  position: absolute;
+  left: 12px;
+  width: 20px;
+  height: 1px;
+  background: var(--muted-2);
+  opacity: 0.55;
+}
+/* Same ticks, darker, clipped to the band so songs inside the range read as "kept". */
+.ticksIn {
+  clip-path: inset(34% 0 38% 0);
+  animation: glideClip var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+.ticksIn .tick {
+  background: var(--text);
+  opacity: 0.9;
+}
+.band {
+  position: absolute;
+  left: 8px;
+  width: 28px;
+  top: 34%;
+  bottom: 38%;
+  background: var(--accent-band);
+  border-left: 1px solid var(--accent-band-edge);
+  border-right: 1px solid var(--accent-band-edge);
+  animation: glide var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+.handle {
+  position: absolute;
+  left: -9px;
+  width: 44px;
+  height: 14px;
+  background: var(--handle-bg);
+  color: var(--handle-text);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.max {
+  bottom: 100%;
+  border-radius: 4px 4px 1px 1px;
+}
+.min {
+  top: 100%;
+  border-radius: 1px 1px 4px 4px;
+}
+@keyframes glide {
+  from {
+    top: 24%;
+    bottom: 52%;
+  }
+  to {
+    top: 48%;
+    bottom: 26%;
+  }
+}
+@keyframes glideClip {
+  from {
+    clip-path: inset(24% 0 52% 0);
+  }
+  to {
+    clip-path: inset(48% 0 26% 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .ticksIn {
+    animation: none;
+  }
+}
+
+/* Step 3 */
+.match {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.mid {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.menu {
+  flex: none;
+  width: 124px;
+  background: var(--surface-strong);
+  color: var(--on-surface-strong);
+  border-radius: 8px;
+  padding: 4px;
+  font-size: 10.5px;
+  box-shadow: var(--shadow-menu);
+}
+.menuItem {
+  padding: 6px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.menuItem:first-child {
+  background: var(--surface-strong-2);
+}
+.menuMuted {
+  color: var(--on-dark-muted, var(--muted-2));
+}
+.dot {
+  color: var(--accent-hi);
+}
+.rows {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 2px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 8px 8px;
+}
+.row .nameBar {
+  flex: none;
+}
+.pct {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-text);
+}
+.save {
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+}

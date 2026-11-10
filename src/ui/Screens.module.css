@@ -8,6 +8,21 @@
   padding: 28px;
   text-align: center;
 }
+.loginPage {
+  min-height: 100vh;
+}
+/* Sign-in block is centred in the first screenful; the tutorial follows ~56px below. */
+.hero {
+  box-sizing: border-box;
+  min-height: min(100vh, 760px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 56px 28px;
+  text-align: center;
+}
 .wordmark {
   font-weight: 800;
   font-size: 15px;
