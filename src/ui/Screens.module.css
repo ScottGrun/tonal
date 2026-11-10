@@ -113,15 +113,21 @@
   gap: 10px;
   justify-content: center;
   pointer-events: none;
-  /* Faded edges all round. */
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
-    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
-    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  mask-composite: intersect;
+}
+/* Faded edges drawn as paper-coloured overlays (masks re-rasterise every frame in Firefox). */
+.waterfall::before,
+.waterfall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.waterfall::before {
+  background: linear-gradient(to bottom, var(--paper), transparent 18%, transparent 82%, var(--paper));
+}
+.waterfall::after {
+  background: linear-gradient(to right, var(--paper), transparent 10%, transparent 90%, var(--paper));
 }
 .panelFill > :not(.waterfall) {
   position: relative;
@@ -197,6 +203,13 @@
   .cover img {
     transform: none;
     transition: opacity 400ms ease-out;
+  }
+}
+/* Firefox snaps slow transformed layers to whole pixels, which makes the drift step; keep it static there. */
+@supports (-moz-appearance: none) {
+  .wfCol {
+    animation: none;
+    will-change: auto;
   }
 }
 .eyebrow {
