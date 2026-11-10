@@ -17,17 +17,21 @@ const ATTR_LABELS: Record<string, string> = {
   instrumental: 'Instrumental',
 };
 
-/** Cover with a hover play/pause overlay. Subscribes to a coarse per-row state, never to position. */
-const CoverPlay = memo(function CoverPlay({ track: t }: { track: Track }) {
-  const mode = usePlayer((p) =>
+/** Coarse per-row play state (a string, so only rows whose state changes re-render; never position). */
+const usePlayMode = (id: string) =>
+  usePlayer((p) =>
     p.status === 'premium-required' || p.status === 'unsupported'
       ? 'off'
-      : p.currentTrackId === t.id
+      : p.currentTrackId === id
         ? p.paused
           ? 'paused'
           : 'playing'
         : 'idle',
   );
+
+/** Cover with a hover play/pause overlay. */
+const CoverPlay = memo(function CoverPlay({ track: t }: { track: Track }) {
+  const mode = usePlayMode(t.id);
   const toggle = usePlayer((p) => p.toggle);
   return (
     <span className={s.cover}>
@@ -60,12 +64,32 @@ interface RowProps {
 
 const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, showMatch, onContext }: RowProps) {
   const dim = !pass;
-  const cls = [s.grid, showMatch ? s.withMatch : '', s.row, isRef ? s.ref : '', dim ? s.dim : '', excluded ? s.excluded : '']
+  const mode = usePlayMode(t.id);
+  const current = mode === 'playing' || mode === 'paused';
+  const cls = [
+    s.grid,
+    showMatch ? s.withMatch : '',
+    s.row,
+    isRef ? s.ref : '',
+    dim ? s.dim : '',
+    excluded ? s.excluded : '',
+    current ? s.current : '',
+  ]
     .filter(Boolean)
     .join(' ');
   return (
     <div className={cls} style={{ transform: `translateY(${top}px)` }} onContextMenu={(e) => onContext(e, t)}>
-      <span className={s.num}>{num}</span>
+      <span className={s.num}>
+        {mode === 'playing' ? (
+          <span className={s.eq} aria-label="Now playing">
+            <i />
+            <i />
+            <i />
+          </span>
+        ) : (
+          num
+        )}
+      </span>
       <CoverPlay track={t} />
       <span className={s.titleCell}>
         <span className={s.title}>{t.title}</span>
