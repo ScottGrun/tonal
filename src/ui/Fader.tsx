@@ -14,6 +14,17 @@ const Ticks = memo(function Ticks({ tracks, channel, lo, hi }: { tracks: Track[]
 
   useEffect(() => {
     const dpr = window.devicePixelRatio || 1;
+    // Density heatmap: count tracks per pixel row, then shade each row on a log scale relative to the
+    // busiest row. A playlist with one track per row looks exactly like plain ticks; dense playlists
+    // show where songs cluster instead of a solid black bar.
+    const counts = new Uint32Array(H);
+    let max = 0;
+    for (const t of tracks) {
+      if (!t.norm) continue;
+      const y = Math.round((1 - t.norm[channel]) * (H - 1));
+      if (++counts[y] > max) max = counts[y];
+    }
+    const denom = Math.log1p(max);
     const draw = (cv: HTMLCanvasElement | null, color: string) => {
       const ctx = cv?.getContext('2d');
       if (!cv || !ctx) return;
@@ -22,9 +33,10 @@ const Ticks = memo(function Ticks({ tracks, channel, lo, hi }: { tracks: Track[]
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = color;
-      for (const t of tracks) {
-        if (!t.norm) continue;
-        ctx.fillRect(14, Math.round((1 - t.norm[channel]) * (H - 1)), 16, 1);
+      for (let y = 0; y < H; y++) {
+        if (!counts[y]) continue;
+        ctx.globalAlpha = max <= 1 ? 1 : Math.max(0.2, Math.log1p(counts[y]) / denom);
+        ctx.fillRect(14, y, 16, 1);
       }
     };
     draw(dimRef.current, 'rgba(31,28,24,.14)');
