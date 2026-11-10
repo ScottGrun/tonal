@@ -89,3 +89,21 @@
   color: var(--muted-2);
   white-space: nowrap;
 }
+
+/* Touch: the whole .area already takes the pointer (nearest handle jumps to the finger, touch-action: none,
+   pointer capture), so only the hit area needs to grow: 12px of invisible slop on every side, which makes it
+   68px wide and 194px tall, and each 18px handle effectively a 44px+ target. Visuals are unchanged. */
+.area::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  display: none;
+}
+@media (pointer: coarse) {
+  .area::before {
+    display: block;
+  }
+  .handle {
+    font-size: 9px;
+  }
+}

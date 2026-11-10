@@ -28,3 +28,12 @@
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 10px;
 }
+
+/* Tablet: 4 x 2. At 768px each card is ~170px wide; at 1024px ~240px. The 8-up row is only
+   ~105px per card at 1101px, which is the narrowest the range labels fit. */
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+}

@@ -144,3 +144,21 @@ button.card:focus-visible {
     padding: 8px;
   }
 }
+
+@media (hover: none) {
+  button.card:hover {
+    background: transparent;
+  }
+  button.card:active {
+    background: var(--hover);
+  }
+}
+@media (max-width: 860px) {
+  .grid {
+    gap: 16px;
+  }
+  .search {
+    height: 60px;
+    padding: 0 18px;
+  }
+}

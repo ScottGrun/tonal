@@ -4,6 +4,7 @@ import { displayValue, type Channel, type SortKey, type Track } from '../domain'
 import { usePlayer } from '../player/store';
 import { usePassing, useReferenceTrack, useSimilarityMap, useSortedTracks, useStore } from '../state/store';
 import ContextMenu from './ContextMenu';
+import { useLongPress } from './useLongPress';
 import s from './TrackTable.module.css';
 
 const ROW_H = 46;
@@ -62,7 +63,7 @@ interface RowProps {
   isRef: boolean;
   sim: number | undefined;
   showMatch: boolean;
-  onContext: (e: React.MouseEvent, t: Track) => void;
+  onContext: (x: number, y: number, t: Track) => void;
 }
 
 const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, showMatch, onContext }: RowProps) {
@@ -70,6 +71,7 @@ const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, 
   const mode = usePlayMode(t.id);
   const toggle = usePlayer((p) => p.toggle);
   const current = mode === 'playing' || mode === 'paused';
+  const press = useLongPress((x, y) => onContext(x, y, t));
   const cls = [
     s.grid,
     showMatch ? s.withMatch : '',
@@ -86,7 +88,11 @@ const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, 
       className={cls}
       style={{ transform: `translateY(${top}px)`, cursor: mode === 'off' ? undefined : 'pointer' }}
       onClick={mode === 'off' ? undefined : () => void toggle(t)}
-      onContextMenu={(e) => onContext(e, t)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onContext(e.clientX, e.clientY, t);
+      }}
+      {...press}
     >
       <span className={s.num}>
         {mode === 'playing' ? (
@@ -118,6 +124,16 @@ const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, 
     </div>
   );
 });
+
+/** Compact header labels for the number-only layout (fit a 34px column in 11px mono). */
+const SHORT: Partial<Record<SortKey, string>> = {
+  energy: 'NRG',
+  dance: 'DNC',
+  mood: 'MOOD',
+  acoustic: 'ACO',
+  loudness: 'LDN',
+  instrumental: 'INS',
+};
 
 const COLS: { key: SortKey; label: string }[] = [
   { key: 'tempo', label: 'BPM' },
@@ -153,10 +169,7 @@ export default function TrackTable() {
     overscan: 8,
   });
 
-  const onContext = useCallback((e: React.MouseEvent, t: Track) => {
-    e.preventDefault();
-    setMenu({ x: e.clientX, y: e.clientY, track: t });
-  }, []);
+  const onContext = useCallback((x: number, y: number, t: Track) => setMenu({ x, y, track: t }), []);
 
   const showMatch = ref !== null;
   const headCls = `${s.grid} ${showMatch ? s.withMatch : ''} ${s.head}`;
@@ -166,7 +179,8 @@ export default function TrackTable() {
       className={`${s.hbtn} ${sortKey === key ? s.active : ''} ${extra ?? ''}`}
       onClick={() => setSort(key)}
     >
-      {label}
+      <span className={s.lblFull}>{label}</span>
+      <span className={s.lblShort}>{SHORT[key] ?? label}</span>
       {sortKey === key && key !== 'index' ? ' ↓' : ''}
     </button>
   );
@@ -182,7 +196,10 @@ export default function TrackTable() {
             </span>
           </>
         )}
-        <span className={s.hint}>Right-click any track for options</span>
+        <span className={s.hint}>
+          <span className={s.hintMouse}>Right-click any track for options</span>
+          <span className={s.hintTouch}>Long-press any track for options</span>
+        </span>
       </div>
       <div className={headCls} role="row">
         {sortCell('index', '#')}

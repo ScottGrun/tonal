@@ -31,7 +31,7 @@ export default function MainScreen() {
   }
 
   return (
-    <div className={s.screen}>
+    <div className={`${s.screen} ${loadStatus === 'ready' ? s.tuning : ''}`}>
       <TopBar left={<PlaylistPicker />} />
       {body}
     </div>

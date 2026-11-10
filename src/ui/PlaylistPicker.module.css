@@ -87,3 +87,25 @@
   font-size: 13px;
   color: var(--muted);
 }
+
+/* Tablet: never wider than the screen; the trigger shrinks (its name ellipsizes) instead of pushing the top bar. */
+.root {
+  min-width: 0;
+}
+.menu {
+  max-width: calc(100vw - 2 * var(--gutter));
+  max-height: min(400px, 70dvh);
+}
+@media (hover: none) {
+  .button:hover,
+  .item:hover {
+    background: transparent;
+  }
+  .current,
+  .current:hover {
+    background: var(--panel);
+  }
+  .item {
+    padding: 10px 6px;
+  }
+}
