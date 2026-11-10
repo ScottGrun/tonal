@@ -8,21 +8,6 @@
   padding: 28px;
   text-align: center;
 }
-.loginPage {
-  min-height: 100vh;
-}
-/* Sign-in block is centred in the first screenful; the tutorial follows ~56px below. */
-.hero {
-  box-sizing: border-box;
-  min-height: min(100vh, 760px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 56px 28px;
-  text-align: center;
-}
 .wordmark {
   font-weight: 800;
   font-size: 15px;
@@ -34,42 +19,6 @@
   margin: 0;
   max-width: 460px;
   line-height: 1.45;
-}
-.headline {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  margin: 4px 0 0;
-  max-width: 440px;
-}
-.btnLg {
-  padding: 14px 28px;
-  font-size: 15px;
-  margin-top: 6px;
-}
-.trust {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted-2);
-  margin: 0;
-  max-width: 380px;
-}
-.bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  height: 44px;
-  margin: 6px 0;
-}
-.bar {
-  width: 6px;
-  height: calc(var(--h) * 100%);
-  border-radius: 3px;
-  background: var(--groove);
-}
-.bar:nth-child(4) {
-  background: var(--accent);
 }
 .err {
   color: var(--accent-text);

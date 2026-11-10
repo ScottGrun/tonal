@@ -1,0 +1,164 @@
+/* Mini tune section. Geometry follows src/ui/Fader.module.css (44px area, 18px handles, 28px band). */
+.frame {
+  --H: 196px;
+  container-type: inline-size;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 18px 20px;
+  user-select: none;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.count {
+  flex: none;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.count b {
+  color: var(--text);
+  font-weight: 700;
+  font-size: 15px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(5px, 1.1cqi, 10px);
+}
+.card {
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 12px 2px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.name {
+  font-family: var(--font-mono);
+  font-size: clamp(8px, 1.25cqi, 10.5px);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.value {
+  font-weight: 700;
+  font-size: clamp(11px, 1.95cqi, 17px);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.unit {
+  font-family: var(--font-mono);
+  font-size: clamp(8px, 1.2cqi, 10px);
+  color: var(--muted);
+  margin-top: -4px;
+  white-space: nowrap;
+}
+.area {
+  position: relative;
+  width: 44px;
+  height: var(--H);
+  margin: 9px 0 6px;
+}
+.groove {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--groove);
+}
+/* Band and handles move by transform only, so the loop never triggers layout. */
+.band {
+  position: absolute;
+  left: 8px;
+  top: 0;
+  width: 28px;
+  height: var(--H);
+  transform-origin: top;
+  transform: translateY(calc((1 - var(--hi)) * var(--H))) scaleY(calc(var(--hi) - var(--lo)));
+  background: var(--accent-band);
+  border-left: 1px solid var(--accent-band-edge);
+  border-right: 1px solid var(--accent-band-edge);
+}
+.ticks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  shape-rendering: crispEdges;
+  stroke: rgba(var(--canvas-ink), 0.32);
+  stroke-width: 1;
+}
+.bright {
+  stroke: rgba(var(--canvas-ink), 0.86);
+  clip-path: inset(calc((1 - var(--hi)) * var(--H)) 0 calc(var(--lo) * var(--H)) 0);
+}
+.handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 18px;
+  background: var(--handle-bg);
+  color: var(--handle-text);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.max {
+  border-radius: 4px 4px 1px 1px;
+  transform: translateY(calc((1 - var(--hi)) * var(--H) - 9px));
+}
+.min {
+  border-radius: 1px 1px 4px 4px;
+  transform: translateY(calc((1 - var(--lo)) * var(--H) - 9px));
+}
+
+/* Narrow frames: two rows of four. */
+@container (max-width: 560px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .name {
+    font-size: 9.5px;
+  }
+  .value {
+    font-size: 14px;
+  }
+  .unit {
+    font-size: 9.5px;
+  }
+}
+@media (max-width: 480px) {
+  .frame {
+    padding: 14px 12px 14px;
+  }
+  .eyebrow {
+    display: none;
+  }
+}
