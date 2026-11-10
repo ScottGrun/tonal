@@ -38,3 +38,19 @@
 .dot {
   color: var(--accent-hi);
 }
+
+/* Touch: larger targets; no sticky hover after a tap. */
+@media (pointer: coarse) {
+  .menu {
+    width: 260px;
+  }
+  .item {
+    padding: 13px 12px;
+    font-size: 15px;
+  }
+}
+@media (hover: none) {
+  .item:hover {
+    background: transparent;
+  }
+}

@@ -130,3 +130,35 @@
   font-size: 13px;
   color: var(--accent-hi);
 }
+
+/* Tablet portrait: collage + text stay on the first row; the Save action drops below, right-aligned. */
+@media (max-width: 860px) {
+  .banner {
+    flex-wrap: wrap;
+    padding: 16px;
+    gap: 14px 18px;
+  }
+  .action {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 600px) {
+  .collage {
+    display: none;
+  }
+}
+@media (hover: none) {
+  .titleButton {
+    cursor: pointer;
+  }
+  .save,
+  .open {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .titleButton:hover {
+    text-decoration-line: none;
+  }
+}

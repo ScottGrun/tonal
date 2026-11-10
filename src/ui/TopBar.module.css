@@ -46,3 +46,21 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+@media (max-width: 860px) {
+  .bar {
+    gap: 12px;
+  }
+}
+/* Touch: 44px hit areas without changing the visible icon. */
+@media (pointer: coarse) {
+  .themeBtn {
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+  }
+  .signOut {
+    min-height: 44px;
+    padding: 0 4px;
+  }
+}

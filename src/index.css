@@ -87,8 +87,15 @@ body {
   font-family: var(--font-ui);
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  min-width: 1100px;
+  /* No horizontal scrolling: every screen is fluid. Below ~768px things just get tighter. */
+  overflow-x: hidden;
 }
 
 body[data-player-bar] {
@@ -103,3 +110,5 @@ button {
 
 /* Centre content on wide screens; borders and backgrounds stay full-bleed. */
 :root { --page-max: 1440px; --gutter: max(28px, calc((100vw - var(--page-max)) / 2 + 28px)); }
+/* Tablet portrait and narrower: slimmer page gutters. */
+@media (max-width: 860px) { :root { --gutter: 20px; } }

@@ -136,3 +136,53 @@
   outline: 1px solid var(--accent-hi);
   outline-offset: 4px;
 }
+
+/* Tablet portrait: tighter bar so the progress bar keeps real width (at 768px: ~740 - art 36 - text <=30% - button 32 - 2 times - volume). */
+@media (max-width: 860px) {
+  .bar {
+    gap: 10px;
+    padding: 0 16px;
+  }
+  .text {
+    max-width: 30%;
+  }
+  .volume {
+    margin-left: 4px;
+  }
+  .volLabel {
+    display: none;
+  }
+  .volRange {
+    width: 72px;
+  }
+}
+/* Touch: bigger tap targets. The volume slider stays (it works on Android; iPadOS ignores programmatic volume),
+   but is kept short and out of the progress bar's way. */
+@media (pointer: coarse) {
+  .btn {
+    width: 40px;
+    height: 40px;
+    font-size: 12px;
+  }
+  .progress {
+    height: 32px;
+  }
+  .volRange {
+    width: 72px;
+    height: 32px;
+  }
+  .volRange::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: -6.5px;
+  }
+  .volRange::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (hover: none) {
+  .link:hover {
+    text-decoration: none;
+  }
+}

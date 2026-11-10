@@ -29,7 +29,8 @@
 .rcount { font-size: 13px; color: var(--muted); }
 .list { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .item { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 8px; border-top: 1px solid var(--line-row); }
-.item:hover, .item:focus-visible { background: var(--hover); }
+.item:focus-visible { background: var(--hover); }
+@media (hover: hover) { .item:hover { background: var(--hover); } }
 .itemTop { display: flex; align-items: center; gap: 12px; }
 .itemMain { flex: 1; min-width: 0; }
 .itemTitle { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -47,3 +48,26 @@
 .itemPlaying .itemTitle { color: var(--accent-text); }
 .profileLink { flex: none; font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-decoration: none; padding: 4px 6px; border-radius: 6px; }
 .profileLink:hover, .profileLink:focus-visible { color: var(--text); background: var(--line); }
+
+/* Tablet portrait: slimmer padding, smaller hero art and title (the 42px title otherwise wraps to 3+ lines next to 180px art). */
+@media (max-width: 860px) {
+  .left { padding: 20px; gap: 16px; }
+  .right { padding: 0 20px 20px; }
+  .hero { padding: 18px; gap: 18px; }
+  .art { width: 132px; height: 132px; }
+  .title { font-size: 32px; }
+  .summary { font-size: 15px; }
+  .stats { gap: 24px; }
+  .big { font-size: 26px; }
+  .row { grid-template-columns: 104px minmax(0, 1fr) 48px; gap: 12px; }
+}
+/* Narrow fallback (phones are out of scope, but nothing should overflow): stack the hero. */
+@media (max-width: 560px) {
+  .hero { flex-direction: column; }
+  .art { width: 100%; height: auto; max-width: 220px; aspect-ratio: 1; }
+}
+@media (hover: none) {
+  .back { display: inline-block; padding: 12px 0; }
+  .profileLink { padding: 10px 12px; }
+  .item { padding: 12px; }
+}

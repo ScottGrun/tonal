@@ -32,15 +32,24 @@
   color: var(--muted-2);
   white-space: nowrap;
 }
+.hintTouch {
+  display: none;
+}
+.lblShort {
+  display: none;
+}
+/* --attr-w is the width of each of the six attribute columns (bar + number). Desktop: 96px (spec). */
 .grid {
+  --attr-w: 96px;
+  --col-gap: 12px;
   display: grid;
-  grid-template-columns: 24px 34px minmax(0, 1fr) 44px 40px repeat(6, 96px);
-  gap: 12px;
+  grid-template-columns: 24px 34px minmax(0, 1fr) 44px 40px repeat(6, var(--attr-w));
+  gap: var(--col-gap);
   padding: 0 16px;
   align-items: center;
 }
 .withMatch {
-  grid-template-columns: 24px 34px minmax(0, 1fr) 44px 40px repeat(6, 96px) 48px;
+  grid-template-columns: 24px 34px minmax(0, 1fr) 44px 40px repeat(6, var(--attr-w)) 48px;
 }
 .head {
   height: 36px;
@@ -62,9 +71,13 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.hbtn:hover,
 .active {
   color: var(--text);
+}
+@media (hover: hover) {
+  .hbtn:hover {
+    color: var(--text);
+  }
 }
 .body {
   height: 460px;
@@ -83,8 +96,10 @@
   border-top: 1px solid var(--line-row);
   font-size: 13.5px;
 }
-.row:hover {
-  background: var(--hover);
+@media (hover: hover) {
+  .row:hover {
+    background: var(--hover);
+  }
 }
 .ref {
   background: var(--panel);
@@ -174,11 +189,32 @@
   cursor: pointer;
   opacity: 0;
 }
-.row:hover .playBtn,
+@media (hover: hover) {
+  .row:hover .playBtn {
+    opacity: 1;
+  }
+}
 .playBtn:focus-visible,
 .isPlaying,
 .isCurrent {
   opacity: 1;
+}
+/* Touch has no hover: keep a subtle play glyph on every cover (tapping the row or the cover plays it). */
+@media (hover: none) {
+  .playBtn {
+    opacity: 0.75;
+    background: rgb(0 0 0 / 0.38);
+    color: #fff;
+  }
+  .isPlaying,
+  .isCurrent {
+    opacity: 1;
+  }
+  .row {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }
 .isPlaying {
   color: var(--accent-hi);
@@ -238,8 +274,62 @@
   color: var(--muted);
 }
 
-/* Tall enough windows (any orientation): table fills the rest of the screen. Must match MainScreen.module.css. */
-@media (min-height: 760px) {
+/* Tablet landscape / large portrait (<= 1100px): keep the bars but narrow the attribute columns.
+   Width budget at 1024px: 1024 - 56 gutters - 2 border - 32 padding = 934px.
+   Fixed cols 24+34+44+40 + match 48 + 11 gaps x 8 = 278, + 6 x 66 = 396 -> title gets ~260px. At 961px it gets ~197px. */
+@media (max-width: 1100px) {
+  .grid {
+    --attr-w: 66px;
+    --col-gap: 8px;
+  }
+  .attr {
+    gap: 6px;
+  }
+}
+
+/* Tablet portrait (<= 960px): number-only attribute columns, no bars, short header labels.
+   Budget at 768px (20px gutters): 768 - 40 - 2 - 32 = 694px. Fixed 278 + 6 x 34 = 482 -> title gets ~212px.
+   At 960px the title gets ~388px. */
+@media (max-width: 960px) {
+  .grid {
+    --attr-w: 34px;
+  }
+  .bar {
+    display: none;
+  }
+  .attrVal {
+    width: 100%;
+    text-align: left;
+    font-size: 11px;
+    color: var(--text);
+  }
+  .lblFull {
+    display: none;
+  }
+  .lblShort {
+    display: inline;
+  }
+  .hint {
+    font-size: 11px;
+  }
+}
+
+/* Touch: bigger header tap targets, touch wording for the hint. */
+@media (hover: none) {
+  .hintMouse {
+    display: none;
+  }
+  .hintTouch {
+    display: inline;
+  }
+  .head {
+    height: 44px;
+  }
+}
+
+/* Tall enough windows and wide enough for the single-screen layout: the table fills the rest of the screen.
+   Must match MainScreen.module.css (<= 1100px the tune screen scrolls as a page instead). */
+@media (min-height: 760px) and (min-width: 1101px) {
   .table {
     flex: 1;
     min-height: 0;
