@@ -238,7 +238,8 @@
   color: var(--muted);
 }
 
-@media (orientation: portrait) {
+/* Tall enough windows (any orientation): table fills the rest of the screen. Must match MainScreen.module.css. */
+@media (min-height: 760px) {
   .table {
     flex: 1;
     min-height: 0;

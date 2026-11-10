@@ -11,8 +11,11 @@
   color: var(--muted);
 }
 
-@media (orientation: portrait) {
-  /* 60px top bar; --player-pad is 56px while the now-playing bar is visible (set in index.css). */
+/* Tall enough windows (any orientation): fit the viewport and let the table fill the rest, leaving the
+   same 18px below the table (above the player bar or screen edge) as between the faders and the table.
+   Shorter windows keep the spec layout (fixed 460px table body, page scrolls). Must match TrackTable.module.css. */
+@media (min-height: 760px) {
+  /* --player-pad is 56px while the now-playing bar is visible (set in index.css). */
   .screen {
     height: calc(100dvh - var(--player-pad, 0px));
     display: flex;
@@ -22,6 +25,7 @@
   .content {
     flex: 1;
     min-height: 0;
+    padding-bottom: 18px;
   }
   .content > :not(:last-child) {
     flex: none;
