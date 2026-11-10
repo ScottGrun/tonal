@@ -171,16 +171,28 @@ function toRaw(it: ApiItem): RawTrack | null {
 export async function getAllPlaylistTracks(
   playlistId: string,
   onProgress?: (done: number, total: number) => void,
+  /** Called with each page's tracks as soon as it arrives (may be out of order). */
+  onPage?: (tracks: RawTrack[]) => void,
 ): Promise<RawTrack[]> {
   const fetchPage = (offset: number) =>
     request<Page<ApiItem | null>>(ENDPOINTS.playlistItems(playlistId), {
       query: { limit: ITEMS_PAGE, offset, fields: ITEM_FIELDS, additional_types: 'track' },
     });
+  const emitPage = (p: Page<ApiItem | null>) => {
+    if (!onPage) return;
+    const r: RawTrack[] = [];
+    for (const it of p.items) {
+      const t = it ? toRaw(it) : null;
+      if (t) r.push(t);
+    }
+    onPage(r);
+  };
 
   const first = await fetchPage(0);
   const total = first.total;
   const pages: Page<ApiItem | null>[] = [first];
   let done = first.items.length;
+  emitPage(first);
   onProgress?.(Math.min(done, total), total);
 
   const offsets: number[] = [];
@@ -192,6 +204,7 @@ export async function getAllPlaylistTracks(
       const page = await fetchPage(offsets[idx]);
       pages[idx + 1] = page;
       done += page.items.length;
+      emitPage(page);
       onProgress?.(Math.min(done, total), total);
     }
   };

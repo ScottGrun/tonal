@@ -26,12 +26,25 @@ export function LoginScreen() {
     );
   }
   return (
-    <div className={s.center}>
+    <main className={s.center}>
       <div className={s.wordmark}>TONAL</div>
-      <p className={s.copy}>Tune any of your playlists by how the songs sound, then save the result.</p>
-      <button className={s.btn} onClick={() => void login()}>
+      <div className={s.bars} aria-hidden="true">
+        {[0.3, 0.55, 0.4, 0.8, 0.62, 0.35, 0.7, 0.48].map((h, i) => (
+          <span key={i} className={s.bar} style={{ ['--h' as string]: h }} />
+        ))}
+      </div>
+      <h1 className={s.headline}>Tune your Spotify playlists by how they sound.</h1>
+      <p className={s.copy}>
+        Open a playlist, narrow it down by tempo, energy, mood and more, and save the result as a new playlist.
+        Your original stays untouched.
+      </p>
+      <button className={`${s.btn} ${s.btnLg}`} onClick={() => void login()}>
         Sign in with Spotify
       </button>
-    </div>
+      <p className={s.trust}>
+        Sign-in happens on Spotify, so TONAL never sees your password. It only asks to read your playlists,
+        create new ones, and play music in this browser.
+      </p>
+    </main>
   );
 }

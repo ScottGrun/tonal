@@ -38,6 +38,8 @@ export interface TonalState {
   scale: Scale;
   loadStatus: Status;
   loadProgress: LoadProgress | null;
+  /** Unique album covers seen so far during the current load (capped); cleared when the load ends. */
+  loadArt: string[];
   error: string | null;
   ranges: Ranges | null;
   playlistExtents: Ranges | null;
@@ -74,6 +76,7 @@ const initial = {
   scale: DEFAULT_SCALE,
   loadStatus: 'idle' as Status,
   loadProgress: null,
+  loadArt: [] as string[],
   error: null,
   ranges: null,
   playlistExtents: null,
@@ -86,6 +89,7 @@ const initial = {
   savedSignature: null,
 };
 
+const LOAD_ART_CAP = 60;
 let loadToken = 0;
 let gapAbort: AbortController | null = null;
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -120,6 +124,7 @@ export const useStore = create<TonalState>()((set, get) => ({
       scale: DEFAULT_SCALE,
       loadStatus: 'loading',
       loadProgress: { phase: 'tracks', done: 0, total: source?.trackCount ?? 0 },
+      loadArt: [],
       error: null,
       ranges: null,
       playlistExtents: null,
@@ -132,9 +137,27 @@ export const useStore = create<TonalState>()((set, get) => ({
       savedSignature: null,
 });
     try {
-      const raw = await getAllPlaylistTracks(id, (done, total) => {
-        if (token === loadToken) set({ loadProgress: { phase: 'tracks', done, total } });
-      });
+      const raw = await getAllPlaylistTracks(
+        id,
+        (done, total) => {
+          if (token === loadToken) set({ loadProgress: { phase: 'tracks', done, total } });
+        },
+        (page) => {
+          if (token !== loadToken) return;
+          const cur = get().loadArt;
+          if (cur.length >= LOAD_ART_CAP) return;
+          const seen = new Set(cur);
+          const add: string[] = [];
+          for (const t of page) {
+            if (t.albumArt && !seen.has(t.albumArt)) {
+              seen.add(t.albumArt);
+              add.push(t.albumArt);
+              if (cur.length + add.length >= LOAD_ART_CAP) break;
+            }
+          }
+          if (add.length) set({ loadArt: [...cur, ...add] });
+        },
+      );
       if (token !== loadToken) return;
       set({ loadProgress: { phase: 'features', done: 0, total: raw.length } });
       gapAbort = new AbortController();
@@ -156,10 +179,11 @@ export const useStore = create<TonalState>()((set, get) => ({
         ranges: ext,
         loadStatus: 'ready',
         loadProgress: null,
+        loadArt: [],
       });
     } catch (e) {
       if (token !== loadToken) return;
-      set({ loadStatus: 'error', loadProgress: null, error: msg(e) });
+      set({ loadStatus: 'error', loadProgress: null, loadArt: [], error: msg(e) });
     }
   },
 
