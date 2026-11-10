@@ -4,12 +4,6 @@
   flex-direction: column;
   gap: 18px;
 }
-.empty {
-  padding: 120px 28px;
-  text-align: center;
-  font-size: 16px;
-  color: var(--muted);
-}
 
 /* Tall enough windows (any orientation): fit the viewport and let the table fill the rest, leaving the
    same 18px below the table (above the player bar or screen edge) as between the faders and the table.

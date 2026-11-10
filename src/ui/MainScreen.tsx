@@ -1,6 +1,7 @@
 import { useStore } from '../state/store';
 import Banner from './Banner';
 import { LoadStatusPanel } from './LoadStatus';
+import PlaylistGrid from './PlaylistGrid';
 import PlaylistPicker from './PlaylistPicker';
 import { TopBar } from './TopBar';
 import TrackTable from './TrackTable';
@@ -21,14 +22,12 @@ export default function MainScreen() {
         <TrackTable />
       </div>
     );
-  } else if (loadStatus === 'loading' || loadStatus === 'error' || playlistsStatus !== 'ready') {
+  } else if (loadStatus === 'loading' || loadStatus === 'error') {
+    body = <LoadStatusPanel />;
+  } else if (activeId && playlistsStatus !== 'ready') {
     body = <LoadStatusPanel />;
   } else {
-    body = (
-      <div className={s.empty}>
-        {activeId ? null : 'Pick a playlist from the menu above to start tuning it.'}
-      </div>
-    );
+    body = <PlaylistGrid />;
   }
 
   return (
