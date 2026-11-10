@@ -1,4 +1,3 @@
-import { DEMO_SONGS } from './demo';
 import s from './Dimensions.module.css';
 
 // Channel order as DEMO_FADERS. End labels match src/domain/profile.ts SOUND_ROWS.
@@ -13,14 +12,6 @@ const DIMENSIONS = [
   { name: 'Instrumental', unit: 'of 100', low: 'Vocals', high: 'Instrumental', text: 'How little singing there is.' },
 ];
 
-const W = 600;
-
-function strip(c: number): string {
-  let d = '';
-  for (const song of DEMO_SONGS) d += `M${(song[c] * W).toFixed(1)} 0v14`;
-  return d;
-}
-
 export function Dimensions() {
   return (
     <ol className={s.list}>
@@ -32,9 +23,6 @@ export function Dimensions() {
           </div>
           <h3 className={s.name}>{d.name}</h3>
           <p className={s.text}>{d.text}</p>
-          <svg className={s.strip} viewBox={`0 0 ${W} 14`} preserveAspectRatio="none" aria-hidden="true">
-            <path d={strip(i)} />
-          </svg>
           <div className={s.ends}>
             <span>{d.low}</span>
             <span aria-hidden="true">→</span>

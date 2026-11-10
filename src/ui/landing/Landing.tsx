@@ -79,7 +79,7 @@ export function Landing() {
             <h2 id="landing-dims" className={s.h2}>
               What each fader measures
             </h2>
-            <p className={s.sub}>Each song gets a value on all eight. These strips show the same 60 songs as the demo above.</p>
+            <p className={s.sub}>Each song gets a value on all eight.</p>
           </div>
           <Dimensions />
         </section>
