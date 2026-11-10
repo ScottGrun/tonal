@@ -1,6 +1,6 @@
 .pill {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--chip-bg);
+  color: var(--chip-text);
   border: 0;
   border-radius: 999px;
   padding: 9px 18px;

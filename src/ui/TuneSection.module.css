@@ -21,7 +21,7 @@
   text-underline-offset: 3px;
 }
 .reset:hover {
-  color: var(--ink);
+  color: var(--text);
 }
 .grid {
   display: grid;

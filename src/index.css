@@ -1,24 +1,74 @@
 :root {
-  --paper: #efe9df;
+  color-scheme: light;
+  --bg: #efe9df;
   --panel: #e6dfd2;
   --hover: #e9e2d6;
-  --ink: #1f1c18;
-  --ink-2: #2c2823;
-  --ink-3: #36312b;
+  --text: #1f1c18;
   --line: #ddd5c7;
   --line-row: #e0d8ca;
   --line-strong: #cfc6b6;
   --groove: #d9d1c3;
   --muted: #6d665b;
   --muted-2: #8f8677;
+  /* Strong blocks: banner, profile hero, context menu, now-playing bar. */
+  --surface-strong: #1f1c18;
+  --surface-strong-2: #36312b;
+  --on-surface-strong: #efe9df;
+  --on-surface-soft: #e6dfd2;
   --on-dark-muted: #b3aa9b;
   --on-dark-soft: #d9d1c3;
+  /* Primary buttons. */
+  --btn-bg: #1f1c18;
+  --btn-text: #efe9df;
+  --btn-hover: #36312b;
+  /* Light chips that sit on strong surfaces (Save to Spotify, play pill, play button). */
+  --chip-bg: #efe9df;
+  --chip-text: #1f1c18;
+  --chip-hover: #fff;
+  --handle-bg: #1f1c18;
+  --handle-text: #efe9df;
+  --fill: #1f1c18;
+  --scrim: rgb(31 28 24 / 0.62);
+  --on-scrim: #efe9df;
+  --shadow-menu: 0 10px 30px rgb(31 28 24 / 0.3);
+  --shadow-pop: 0 10px 30px rgb(31 28 24 / 0.18);
+  /* r, g, b channels for the canvas ticks and heatmap in Fader.tsx. */
+  --canvas-ink: 31, 28, 24;
   --accent-hi: oklch(0.72 0.15 50);
   --accent: oklch(0.62 0.15 50);
   --accent-text: oklch(0.55 0.15 50);
   --accent-band: oklch(0.72 0.15 50 / 0.28);
   --font-ui: 'Archivo', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #171512;
+  --panel: #211e1a;
+  --hover: #2a2620;
+  --text: #efe9df;
+  --line: #2e2a25;
+  --line-row: #29251f;
+  --line-strong: #3d3830;
+  --groove: #332f29;
+  --muted: #a69d8e;
+  --muted-2: #988f80;
+  --surface-strong: #2c2823;
+  --surface-strong-2: #3b362f;
+  --on-surface-strong: #efe9df;
+  --btn-bg: #efe9df;
+  --btn-text: #1f1c18;
+  --btn-hover: #fff;
+  --handle-bg: #d9d1c3;
+  --handle-text: #1f1c18;
+  --fill: #d9d1c3;
+  --scrim: rgb(0 0 0 / 0.62);
+  --shadow-menu: 0 10px 30px rgb(0 0 0 / 0.55);
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.45);
+  --canvas-ink: 239, 233, 223;
+  --accent-text: oklch(0.74 0.15 50);
+  --accent-band: oklch(0.72 0.15 50 / 0.3);
 }
 
 *,
@@ -30,8 +80,8 @@
 html,
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-ui);
 }
 
@@ -51,4 +101,3 @@ button {
 
 /* Centre content on wide screens; borders and backgrounds stay full-bleed. */
 :root { --page-max: 1440px; --gutter: max(28px, calc((100vw - var(--page-max)) / 2 + 28px)); }
-

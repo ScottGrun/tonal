@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import { CHANNEL_LABELS, rangeLabel, unitLabel, type Channel, type Track } from '../domain';
 import { useStore } from '../state/store';
+import { useTheme } from './theme';
 import s from './Fader.module.css';
 
 const W = 44;
@@ -11,6 +12,7 @@ const STEP = 0.01;
 const Ticks = memo(function Ticks({ tracks, channel, lo, hi }: { tracks: Track[]; channel: Channel; lo: number; hi: number }) {
   const dimRef = useRef<HTMLCanvasElement>(null);
   const brightRef = useRef<HTMLCanvasElement>(null);
+  const theme = useTheme();
 
   useEffect(() => {
     const dpr = window.devicePixelRatio || 1;
@@ -42,9 +44,11 @@ const Ticks = memo(function Ticks({ tracks, channel, lo, hi }: { tracks: Track[]
       }
     };
     // Sparse: .14 out of range, .36 in range (bright composites over dim). Dense peak: .3 out, .9 in.
-    draw(dimRef.current, dense ? 'rgba(31,28,24,.3)' : 'rgba(31,28,24,.14)');
-    draw(brightRef.current, dense ? 'rgba(31,28,24,.857)' : 'rgba(31,28,24,.256)');
-  }, [tracks, channel]);
+    // Ink colour comes from the theme (--canvas-ink holds "r, g, b").
+    const ink = getComputedStyle(document.documentElement).getPropertyValue('--canvas-ink').trim() || '31, 28, 24';
+    draw(dimRef.current, `rgba(${ink},${dense ? 0.3 : 0.14})`);
+    draw(brightRef.current, `rgba(${ink},${dense ? 0.857 : 0.256})`);
+  }, [tracks, channel, theme]);
 
   return (
     <>

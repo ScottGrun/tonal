@@ -19,7 +19,7 @@
   display: block;
   flex: none;
   border-radius: 4px;
-  background: var(--ink-3);
+  background: var(--surface-strong-2);
   object-fit: cover;
 }
 .name {
@@ -51,10 +51,10 @@
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: var(--paper);
+  background: var(--bg);
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(31, 28, 24, 0.18);
+  box-shadow: var(--shadow-pop);
 }
 .item {
   display: flex;

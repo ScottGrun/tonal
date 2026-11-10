@@ -2,12 +2,12 @@
   position: fixed;
   z-index: 50;
   width: 230px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-strong);
+  color: var(--on-surface-strong);
   border-radius: 10px;
   padding: 6px;
   font-size: 13.5px;
-  box-shadow: 0 10px 30px rgba(31, 28, 24, 0.3);
+  box-shadow: var(--shadow-menu);
 }
 .title {
   padding: 6px 10px 8px;
@@ -32,7 +32,7 @@
 }
 .item:hover,
 .item:focus-visible {
-  background: var(--ink-3);
+  background: var(--surface-strong-2);
   outline: none;
 }
 .dot {

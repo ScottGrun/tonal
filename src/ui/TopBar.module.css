@@ -11,8 +11,13 @@
   font-size: 15px;
   letter-spacing: 0.22em;
 }
-.signOut {
+.theme {
   margin-left: auto;
+  display: flex;
+  gap: 10px;
+}
+.themeBtn,
+.signOut {
   background: none;
   border: 0;
   padding: 0;
@@ -21,6 +26,12 @@
   font-size: 12px;
   color: var(--muted);
 }
+.themeBtn:hover,
+.themeBtn[data-active],
 .signOut:hover {
-  color: var(--ink);
+  color: var(--text);
+}
+.themeBtn[data-active] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

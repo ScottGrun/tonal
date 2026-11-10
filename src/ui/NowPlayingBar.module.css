@@ -9,15 +9,15 @@
   align-items: center;
   gap: 14px;
   padding: 0 24px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-strong);
+  color: var(--on-surface-strong);
   font-size: 13px;
 }
 .art {
   width: 36px;
   height: 36px;
   border-radius: 4px;
-  background: var(--ink-3);
+  background: var(--surface-strong-2);
   object-fit: cover;
   flex: none;
 }
@@ -48,8 +48,8 @@
   flex: none;
   border: 0;
   border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--chip-bg);
+  color: var(--chip-text);
   font-size: 11px;
   cursor: pointer;
 }
@@ -76,13 +76,13 @@
   right: 0;
   height: 3px;
   border-radius: 2px;
-  background: var(--ink-3);
+  background: var(--surface-strong-2);
 }
 .fill {
   position: relative;
   height: 3px;
   border-radius: 2px;
-  background: var(--paper);
+  background: var(--on-surface-strong);
 }
 .volume {
   flex: none;
@@ -109,12 +109,12 @@
 .volRange::-webkit-slider-runnable-track {
   height: 3px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--paper) var(--vol), var(--ink-3) var(--vol));
+  background: linear-gradient(to right, var(--on-surface-strong) var(--vol), var(--surface-strong-2) var(--vol));
 }
 .volRange::-moz-range-track {
   height: 3px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--paper) var(--vol), var(--ink-3) var(--vol));
+  background: linear-gradient(to right, var(--on-surface-strong) var(--vol), var(--surface-strong-2) var(--vol));
 }
 .volRange::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -122,14 +122,14 @@
   height: 10px;
   margin-top: -3.5px;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--on-surface-strong);
   border: 0;
 }
 .volRange::-moz-range-thumb {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--on-surface-strong);
   border: 0;
 }
 .volRange:focus-visible {

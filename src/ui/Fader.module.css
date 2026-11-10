@@ -64,8 +64,8 @@
   left: 0;
   width: 44px;
   height: 18px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--handle-bg);
+  color: var(--handle-text);
   font-family: var(--font-mono);
   font-size: 8px;
   letter-spacing: 0.08em;

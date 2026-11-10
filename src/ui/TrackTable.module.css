@@ -16,7 +16,7 @@
   width: 28px;
   height: 28px;
   border-radius: 4px;
-  background: var(--ink-3);
+  background: var(--surface-strong-2);
   object-fit: cover;
   flex: none;
 }
@@ -64,7 +64,7 @@
 }
 .hbtn:hover,
 .active {
-  color: var(--ink);
+  color: var(--text);
 }
 .body {
   height: 460px;
@@ -168,8 +168,8 @@
   padding: 0;
   border: 0;
   border-radius: 4px;
-  background: rgba(31, 28, 24, 0.62);
-  color: var(--paper);
+  background: var(--scrim);
+  color: var(--on-scrim);
   font-size: 11px;
   cursor: pointer;
   opacity: 0;
@@ -214,7 +214,7 @@
 .fill {
   display: block;
   height: 100%;
-  background: var(--ink);
+  background: var(--fill);
 }
 .attrVal {
   width: 22px;

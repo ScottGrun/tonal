@@ -60,8 +60,8 @@
   color: var(--accent-text);
 }
 .btn {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--btn-bg);
+  color: var(--btn-text);
   border: 0;
   border-radius: 10px;
   padding: 12px 20px;
@@ -72,7 +72,7 @@
   display: inline-block;
 }
 .btn:hover {
-  background: var(--ink-3);
+  background: var(--btn-hover);
 }
 .link {
   font-size: 13px;
@@ -150,7 +150,7 @@
   width: 760px;
   height: 340px;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, var(--paper) 0%, var(--paper) 55%, rgb(239 233 223 / 0.85) 70%, transparent 100%);
+  background: radial-gradient(closest-side, var(--bg) 0%, var(--bg) 55%, color-mix(in srgb, var(--bg) 85%, transparent) 70%, transparent 100%);
   pointer-events: none;
 }
 .wfCol {
@@ -234,5 +234,5 @@
 }
 .progressFill {
   height: 100%;
-  background: var(--ink);
+  background: var(--fill);
 }

@@ -1,6 +1,6 @@
 .banner {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--surface-strong);
+  color: var(--on-surface-strong);
   border-radius: 12px;
   padding: 18px 20px;
   display: flex;
@@ -17,8 +17,8 @@
   height: 60px;
   border-radius: 6px;
   margin-left: -18px;
-  box-shadow: 0 0 0 2px var(--ink);
-  background: var(--ink-3);
+  box-shadow: 0 0 0 2px var(--surface-strong);
+  background: var(--surface-strong-2);
   object-fit: cover;
   display: flex;
   align-items: center;
@@ -102,8 +102,8 @@
 }
 .save,
 .open {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--chip-bg);
+  color: var(--chip-text);
   border: 0;
   border-radius: 10px;
   padding: 12px 20px;
@@ -115,7 +115,7 @@
 }
 .save:hover:not(:disabled),
 .open:hover {
-  background: #fff;
+  background: var(--chip-hover);
 }
 .save:disabled {
   opacity: 0.45;
