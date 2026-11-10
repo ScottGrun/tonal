@@ -89,15 +89,16 @@
   border-radius: 2px;
   background: var(--groove);
 }
-/* Band and handles move by transform only, so the loop never triggers layout. */
+/* --hy / --ly are device-pixel-snapped y offsets (px) of the max / min edges, written by the loop.
+   The band is full height and revealed with clip-path (never scaled), handles only translate. */
 .band {
   position: absolute;
   left: 8px;
   top: 0;
   width: 28px;
   height: var(--H);
-  transform-origin: top;
-  transform: translateY(calc((1 - var(--hi)) * var(--H))) scaleY(calc(var(--hi) - var(--lo)));
+  clip-path: inset(var(--hy) 0 calc(var(--H) - var(--ly)) 0);
+  will-change: clip-path;
   background: var(--accent-band);
   border-left: 1px solid var(--accent-band-edge);
   border-right: 1px solid var(--accent-band-edge);
@@ -112,7 +113,8 @@
 }
 .bright {
   stroke: rgba(var(--canvas-ink), 0.86);
-  clip-path: inset(calc((1 - var(--hi)) * var(--H)) 0 calc(var(--lo) * var(--H)) 0);
+  clip-path: inset(var(--hy) 0 calc(var(--H) - var(--ly)) 0);
+  will-change: clip-path;
 }
 .handle {
   position: absolute;
@@ -128,14 +130,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  will-change: transform;
 }
 .max {
   border-radius: 4px 4px 1px 1px;
-  transform: translateY(calc((1 - var(--hi)) * var(--H) - 9px));
+  transform: translate3d(0, calc(var(--hy) - 9px), 0);
 }
 .min {
   border-radius: 1px 1px 4px 4px;
-  transform: translateY(calc((1 - var(--lo)) * var(--H) - 9px));
+  transform: translate3d(0, calc(var(--ly) - 9px), 0);
 }
 
 /* Narrow frames: two rows of four. */

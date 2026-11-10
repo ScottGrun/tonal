@@ -15,6 +15,12 @@ function tickPath(c: number): string {
 const PATHS = DEMO_FADERS.map((_, c) => tickPath(c));
 const START = rangesAt(0);
 
+/** Snap a px offset to whole device pixels so edges do not shimmer. */
+const snap = (v: number) => {
+  const dpr = window.devicePixelRatio || 1;
+  return Math.round(v * dpr) / dpr;
+};
+
 /**
  * Decorative, live-feeling copy of the tune section: eight faders over a made-up playlist whose
  * ranges drift slowly. One rAF loop writes CSS variables and text directly; React renders once.
@@ -44,8 +50,8 @@ export function FaderDemo() {
       const ranges = rangesAt(t);
       for (let i = 0; i < cards.length; i++) {
         const [lo, hi] = ranges[i];
-        cards[i].style.setProperty('--lo', lo.toFixed(4));
-        cards[i].style.setProperty('--hi', hi.toFixed(4));
+        cards[i].style.setProperty('--hy', `${snap((1 - hi) * H)}px`);
+        cards[i].style.setProperty('--ly', `${snap((1 - lo) * H)}px`);
         const text = demoLabel(DEMO_FADERS[i], lo, hi);
         if (text !== labels[i]) values[i].textContent = labels[i] = text;
       }
@@ -96,7 +102,7 @@ export function FaderDemo() {
               key={f.label}
               className={s.card}
               data-fader
-              style={{ '--lo': lo.toFixed(4), '--hi': hi.toFixed(4) } as CSSProperties}
+              style={{ '--hy': `${snap((1 - hi) * H)}px`, '--ly': `${snap((1 - lo) * H)}px` } as CSSProperties}
             >
               <div className={s.name}>{f.label}</div>
               <div className={s.value} data-value>
