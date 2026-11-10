@@ -120,7 +120,8 @@ export async function getAllPlaylists(): Promise<PlaylistSummary[]> {
       query: { limit: PLAYLISTS_PAGE, offset },
     });
     for (const p of page.items) {
-      if (!p) continue;
+      // Spotify occasionally lists the same playlist twice across pages; keep the first.
+      if (!p || out.some((q) => q.id === p.id)) continue;
       out.push({
         id: p.id,
         name: p.name,
