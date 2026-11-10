@@ -48,8 +48,8 @@
   left: 8px;
   width: 28px;
   background: var(--accent-band);
-  border-left: 1px solid var(--accent);
-  border-right: 1px solid var(--accent);
+  border-left: 1px solid var(--accent-band-edge);
+  border-right: 1px solid var(--accent-band-edge);
 }
 .canvas {
   position: absolute;

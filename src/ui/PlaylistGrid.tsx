@@ -104,7 +104,7 @@ export default function PlaylistGrid() {
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={onKeyDown}
       />
-      {body}
+      <div className={s.results}>{body}</div>
     </section>
   );
 }

@@ -11,12 +11,19 @@
   font-size: 15px;
   letter-spacing: 0.22em;
 }
-.theme {
+.themeBtn {
   margin-left: auto;
-  display: flex;
-  gap: 10px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--muted);
 }
-.themeBtn,
 .signOut {
   background: none;
   border: 0;
@@ -27,11 +34,15 @@
   color: var(--muted);
 }
 .themeBtn:hover,
-.themeBtn[data-active],
 .signOut:hover {
   color: var(--text);
 }
-.themeBtn[data-active] {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.themeBtn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

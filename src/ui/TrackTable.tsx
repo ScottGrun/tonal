@@ -140,10 +140,9 @@ export default function TrackTable() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const indexOf = useMemo(() => {
-    const m = new Map<string, number>();
-    tracks.forEach((t, i) => {
-      if (!m.has(t.id)) m.set(t.id, i + 1);
-    });
+    // Keyed by Track object (not id) so a duplicated song shows each row's own playlist position.
+    const m = new Map<Track, number>();
+    tracks.forEach((t, i) => m.set(t, i + 1));
     return m;
   }, [tracks]);
 
@@ -201,7 +200,7 @@ export default function TrackTable() {
                 <Row
                   track={t}
                   top={0}
-                  num={indexOf.get(t.id) ?? v.index + 1}
+                  num={indexOf.get(t) ?? v.index + 1}
                   pass={ids.has(t.id)}
                   excluded={excluded.has(t.id)}
                   isRef={ref?.id === t.id}

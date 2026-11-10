@@ -38,6 +38,7 @@
   --accent: oklch(0.62 0.15 50);
   --accent-text: oklch(0.55 0.15 50);
   --accent-band: oklch(0.72 0.15 50 / 0.28);
+  --accent-band-edge: var(--accent);
   --font-ui: 'Archivo', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
@@ -68,7 +69,8 @@
   --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.45);
   --canvas-ink: 239, 233, 223;
   --accent-text: oklch(0.74 0.15 50);
-  --accent-band: oklch(0.72 0.15 50 / 0.3);
+  --accent-band: oklch(0.72 0.15 50 / 0.14);
+  --accent-band-edge: oklch(0.72 0.15 50 / 0.55);
 }
 
 *,

@@ -5,6 +5,7 @@
   gap: 18px;
 }
 .eyebrow {
+  flex: none;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.12em;
@@ -22,6 +23,7 @@
 .search {
   -webkit-appearance: none;
   appearance: none;
+  flex: none;
   width: 100%;
   box-sizing: border-box;
   height: 68px;
@@ -130,7 +132,15 @@ button.card:focus-visible {
   .root {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden;
     padding-bottom: 18px;
+  }
+  .results {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    /* room for the cards' -8px hover margins, which overflow clipping would otherwise cut off */
+    margin: -8px;
+    padding: 8px;
   }
 }

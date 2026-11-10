@@ -124,11 +124,11 @@ export default function ProfilePage() {
               </span>
             </div>
             <div className={styles.list}>
-              {top.map(({ track: t, sim }) => {
+              {top.map(({ track: t, sim }, i) => {
                 const pct = Math.round(sim);
                 const chips = reasonChips(track, t);
                 return (
-                  <SimilarRow key={t.id} t={t} pct={pct} chips={chips} />
+                  <SimilarRow key={`${t.id}:${i}`} t={t} pct={pct} chips={chips} />
                 );
               })}
             </div>

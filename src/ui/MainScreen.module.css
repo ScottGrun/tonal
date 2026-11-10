@@ -16,6 +16,9 @@
     flex-direction: column;
     overflow: hidden;
   }
+  .screen > header {
+    flex: none;
+  }
   .content {
     flex: 1;
     min-height: 0;
