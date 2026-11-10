@@ -1,3 +1,4 @@
+import { Cover } from './Cover';
 import s from './ProfileDemo.module.css';
 
 // Made-up songs. Summary, chips and values are what src/domain/profile.ts would produce for them.
@@ -23,10 +24,15 @@ export function ProfileDemo() {
     <div className={s.frame} aria-hidden="true">
       <div className={s.left}>
         <div className={s.hero}>
-          <div className={s.eyebrow}>SOUND PROFILE</div>
-          <div className={s.title}>Low Tide</div>
-          <div className={s.artist}>Marlow Fen</div>
-          <p className={s.summary}>Mid-tempo, steady and bittersweet. Part electronic, part acoustic, with vocals up front.</p>
+          <div className={s.heroTop}>
+            <Cover seed="Low Tide" className={s.heroCover} />
+            <div className={s.heroText}>
+              <div className={s.eyebrow}>SOUND PROFILE</div>
+              <div className={s.title}>Low Tide</div>
+              <div className={s.artist}>Marlow Fen</div>
+            </div>
+          </div>
+          <p className={s.summary}>Mid-tempo and a little sad. Half electronic, half acoustic, with the vocals up front.</p>
           <div className={s.stats}>
             <div>
               <div className={s.big}>104</div>
@@ -65,7 +71,7 @@ export function ProfileDemo() {
         {SIMILAR.map((t) => (
           <div key={t.title} className={s.item}>
             <div className={s.itemTop}>
-              <span className={s.cover} />
+              <Cover seed={t.title} className={s.cover} />
               <div className={s.itemMain}>
                 <div className={s.itemTitle}>{t.title}</div>
                 <div className={s.itemMeta}>{t.artist}</div>

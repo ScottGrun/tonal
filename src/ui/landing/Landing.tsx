@@ -38,33 +38,6 @@ function ThemeToggle() {
   );
 }
 
-const NOTES = [
-  {
-    title: 'Free, and a hobby',
-    text: 'Made by one person for their own playlists and their friends’. No ads, no TONAL account, no tracking.',
-  },
-  {
-    title: 'Your playlist stays as it is',
-    text: 'Results are saved as a new private playlist. The original is never edited or reordered.',
-  },
-  {
-    title: 'What it asks Spotify for',
-    text: 'Permission to read your playlists, create new ones, and play music in this browser. Sign-in happens on Spotify, so TONAL never sees your password.',
-  },
-  {
-    title: 'Where the sound data comes from',
-    text: 'The ReccoBeats catalogue. Songs it does not know are analysed from 30-second previews, which takes a few minutes for a big playlist the first time. Analysed songs have no key and a less certain tempo, and a few may end up with no data at all.',
-  },
-  {
-    title: 'Kept in your browser',
-    text: 'Your sign-in and the sound data are stored in this browser, not on a TONAL server. The only server piece is a small relay that looks up song previews on Deezer; it never sees your Spotify account.',
-  },
-  {
-    title: 'Playback needs Premium',
-    text: 'Spotify only plays full tracks in the browser for Premium accounts. Filtering and saving work without it.',
-  },
-];
-
 /** Signed-out landing page. */
 export function Landing() {
   return (
@@ -78,25 +51,24 @@ export function Landing() {
       <main>
         <section className={s.hero} aria-labelledby="landing-title">
           <div className={s.heroCopy}>
-            <p className={s.eyebrow}>For your Spotify playlists</p>
+            <p className={s.eyebrow}>For Spotify playlists</p>
             <h1 id="landing-title" className={s.h1}>
               Tune a playlist by how it sounds.
             </h1>
             <p className={s.lead}>
-              TONAL places every song in one of your playlists on eight faders: tempo, key, energy, danceability,
-              mood, acousticness, loudness and vocals. Narrow the ranges, keep what fits, and save it as a new
-              playlist.
+              TONAL puts every song in a playlist on eight faders: tempo, key, energy, danceability, mood,
+              acousticness, loudness and vocals vs. instrumental. Narrow the ranges to keep the songs that fit, then
+              save them as a new playlist.
             </p>
             <SignIn />
             <p className={s.trust}>
-              Sign-in happens on Spotify, so TONAL never sees your password. Your original playlists are never
-              changed.
+              You sign in on Spotify, so TONAL never sees your password. Your original playlist isn’t touched.
             </p>
           </div>
           <figure className={s.heroFig}>
             <FaderDemo />
             <figcaption className={s.figcap}>
-              A made-up playlist of 60 songs. Only songs inside every orange range are kept.
+              A made-up playlist of 60 songs. Only songs inside every orange range stay in.
             </figcaption>
           </figure>
         </section>
@@ -105,9 +77,9 @@ export function Landing() {
           <div className={s.sectionHead}>
             <p className={s.eyebrow}>01 · The eight faders</p>
             <h2 id="landing-dims" className={s.h2}>
-              What each one measures
+              What each fader measures
             </h2>
-            <p className={s.sub}>Every song gets a value on all eight. The strips show the same 60 songs as above.</p>
+            <p className={s.sub}>Each song gets a value on all eight. These strips show the same 60 songs as the demo above.</p>
           </div>
           <Dimensions />
         </section>
@@ -116,16 +88,16 @@ export function Landing() {
           <div className={s.splitCopy}>
             <p className={s.eyebrow}>02 · More like this</p>
             <h2 id="landing-ref" className={s.h2}>
-              Start from a song you like.
+              Start from a song you like
             </h2>
             <p className={s.body}>
-              Right-click any song, or long-press it on a touchscreen, and choose <em>Use as reference</em>. The
-              playlist re-sorts by how close each song sounds to it, and the faders move to the range around it,
-              ready to widen or tighten.
+              Right-click a song (long-press on a touchscreen) and choose <em>Use as reference</em>. The playlist
+              re-sorts by how close each song sounds to it, and the faders jump to the range around it so you can
+              widen or tighten from there.
             </p>
             <p className={s.body}>
-              Every song also has a sound profile: a plain description, six bars for how it sounds, and its
-              closest matches with the reasons, such as the same key or a tempo within a few BPM.
+              Every song also has a sound profile page: a short description, six bars showing how it sounds, and
+              its closest matches with the reasons, like the same key or a similar tempo.
             </p>
           </div>
           <div className={s.splitFig}>
@@ -133,35 +105,18 @@ export function Landing() {
           </div>
         </section>
 
-        <section className={s.section} aria-labelledby="landing-notes">
-          <div className={s.sectionHead}>
-            <p className={s.eyebrow}>03 · Good to know</p>
-            <h2 id="landing-notes" className={s.h2}>
-              The small print, in plain words
-            </h2>
-          </div>
-          <ul className={s.notes}>
-            {NOTES.map((n) => (
-              <li key={n.title} className={s.note}>
-                <h3 className={s.h3}>{n.title}</h3>
-                <p className={s.noteText}>{n.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <section className={s.closing} aria-labelledby="landing-close">
           <h2 id="landing-close" className={s.closeTitle}>
-            Bring a playlist you know well.
+            Try it on a playlist you know well.
           </h2>
-          <p className={s.body}>It is a good way to hear it again.</p>
+          <p className={s.body}>Sign in with Spotify and pick one.</p>
           <SignIn />
         </section>
       </main>
 
       <footer className={s.footer}>
         <span>TONAL · a hobby project</span>
-        <span>Sound data from ReccoBeats · previews from Deezer</span>
+        <span>Sound data from ReccoBeats, previews from Deezer</span>
       </footer>
     </div>
   );

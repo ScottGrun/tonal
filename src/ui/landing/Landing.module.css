@@ -70,8 +70,8 @@
 .hero {
   width: var(--wrap);
   margin: 0 auto;
-  min-height: min(calc(100svh - 64px), 780px);
-  padding: clamp(40px, 6vh, 72px) 0 clamp(48px, 7vh, 80px);
+  /* No min-height: it padded the hero out with empty space below the demo. */
+  padding: clamp(40px, 6vh, 64px) 0 0;
   display: grid;
   grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
   gap: clamp(40px, 5vw, 72px);
@@ -142,7 +142,7 @@
 .section {
   width: var(--wrap);
   margin: 0 auto;
-  padding: clamp(56px, 8vw, 96px) 0 0;
+  padding: clamp(48px, 5vw, 64px) 0 0;
 }
 .sectionHead {
   margin-bottom: 28px;
@@ -186,35 +186,10 @@
   padding-bottom: 34px;
 }
 
-.notes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: clamp(24px, 3vw, 44px);
-  border-top: 2px solid var(--text);
-}
-.note {
-  padding: 18px 0 24px;
-  border-bottom: 1px solid var(--line-strong);
-}
-.h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-}
-.noteText {
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--muted);
-}
-
 .closing {
   width: var(--wrap);
   margin: 0 auto;
-  padding: clamp(72px, 10vw, 120px) 0 clamp(64px, 8vw, 96px);
+  padding: clamp(56px, 7vw, 88px) 0 clamp(56px, 7vw, 80px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -249,7 +224,6 @@
 @media (max-width: 1099px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
     gap: 40px;
   }
   .heroCopy {
@@ -265,9 +239,6 @@
   .body {
     max-width: 60ch;
   }
-  .notes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 640px) {
   .mastNote {
@@ -278,9 +249,6 @@
   }
   .lead {
     font-size: 16px;
-  }
-  .notes {
-    grid-template-columns: minmax(0, 1fr);
   }
   .splitFig {
     padding-bottom: 0;
