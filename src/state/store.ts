@@ -1,0 +1,312 @@
+import { create } from 'zustand';
+import { logout } from '../spotify/auth';
+import { createPlaylist, getAllPlaylists, getAllPlaylistTracks, getMe } from '../spotify/api';
+import { getFeatures } from '../features';
+import { usePlayer } from '../player/store';
+import {
+  attachFeatures, DEFAULT_SCALE, extents, partitionByPassing, passes, rangesFromSimilar, scaleFor, similarityMap, sortTracks,
+} from '../domain';
+import type { Channel, LoadProgress, PlaylistSummary, Range, Ranges, Scale, SortKey, Track } from '../domain';
+
+
+const LAST_KEY = 'tonal.lastPlaylistId';
+export const getLastPlaylistId = (): string | null => {
+  try {
+    return localStorage.getItem(LAST_KEY);
+  } catch {
+    return null;
+  }
+};
+const setLastPlaylistId = (id: string | null) => {
+  try {
+    if (id) localStorage.setItem(LAST_KEY, id);
+    else localStorage.removeItem(LAST_KEY);
+  } catch {
+    /* ignore */
+  }
+};
+
+type Status = 'idle' | 'loading' | 'ready' | 'error';
+
+export interface TonalState {
+  user: { id: string; displayName: string } | null;
+  playlists: PlaylistSummary[];
+  playlistsStatus: Status;
+  activePlaylistId: string | null;
+  tracks: Track[];
+  /** Tempo/loudness scale for this playlist (defaults widened to fit). */
+  scale: Scale;
+  loadStatus: Status;
+  loadProgress: LoadProgress | null;
+  error: string | null;
+  ranges: Ranges | null;
+  playlistExtents: Ranges | null;
+  referenceTrackId: string | null;
+  sortKey: SortKey;
+  excluded: Set<string>;
+  newPlaylistName: string;
+  saveStatus: 'idle' | 'saving' | 'saved' | 'error';
+  savedPlaylistUrl: string | null;
+  /** saveSignature() of what was last saved; the banner offers Save again when the current one differs. */
+  savedSignature: string | null;
+
+  /** Loads user and playlists; resolves to the last-opened playlist id if it still exists, else null. */
+  init: () => Promise<string | null>;
+  openPlaylist: (id: string) => Promise<void>;
+  /** Stop analysing tracks missing sound data and continue with what has been gathered. */
+  skipGapFill: () => void;
+  setRange: (channel: Channel, range: Range) => void;
+  resetRanges: () => void;
+  setReference: (trackId: string | null) => void;
+  setSort: (key: SortKey) => void;
+  toggleExcluded: (trackId: string) => void;
+  setNewPlaylistName: (name: string) => void;
+  save: () => Promise<void>;
+  signOut: () => void;
+}
+
+const initial = {
+  user: null,
+  playlists: [],
+  playlistsStatus: 'idle' as Status,
+  activePlaylistId: null,
+  tracks: [] as Track[],
+  scale: DEFAULT_SCALE,
+  loadStatus: 'idle' as Status,
+  loadProgress: null,
+  error: null,
+  ranges: null,
+  playlistExtents: null,
+  referenceTrackId: null,
+  sortKey: 'index' as SortKey,
+  excluded: new Set<string>(),
+  newPlaylistName: '',
+  saveStatus: 'idle' as const,
+  savedPlaylistUrl: null,
+  savedSignature: null,
+};
+
+let loadToken = 0;
+let gapAbort: AbortController | null = null;
+const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** Identifies what a save would produce: name plus the ordered tracks. */
+export const saveSignature = (name: string, tracks: { uri: string }[]) =>
+  `${name.trim()}\n${tracks.map((t) => t.uri).join(',')}`;
+
+export const useStore = create<TonalState>()((set, get) => ({
+  ...initial,
+
+  async init() {
+    set({ playlistsStatus: 'loading', error: null });
+    try {
+      const [user, playlists] = await Promise.all([getMe(), getAllPlaylists()]);
+      set({ user, playlists, playlistsStatus: 'ready' });
+      const last = getLastPlaylistId();
+      return last && playlists.some((p) => p.id === last) ? last : null;
+    } catch (e) {
+      set({ playlistsStatus: 'error', error: msg(e) });
+      return null;
+    }
+  },
+
+  async openPlaylist(id) {
+    const token = ++loadToken;
+    gapAbort?.abort();
+    const source = get().playlists.find((p) => p.id === id);
+    set({
+      activePlaylistId: id,
+      tracks: [],
+      scale: DEFAULT_SCALE,
+      loadStatus: 'loading',
+      loadProgress: { phase: 'tracks', done: 0, total: source?.trackCount ?? 0 },
+      error: null,
+      ranges: null,
+      playlistExtents: null,
+      referenceTrackId: null,
+      excluded: new Set(),
+      sortKey: 'index',
+      newPlaylistName: source ? `${source.name} (tuned)` : '',
+      saveStatus: 'idle',
+      savedPlaylistUrl: null,
+      savedSignature: null,
+});
+    try {
+      const raw = await getAllPlaylistTracks(id, (done, total) => {
+        if (token === loadToken) set({ loadProgress: { phase: 'tracks', done, total } });
+      });
+      if (token !== loadToken) return;
+      set({ loadProgress: { phase: 'features', done: 0, total: raw.length } });
+      gapAbort = new AbortController();
+      const feats = await getFeatures(raw, {
+        signal: gapAbort.signal,
+        onProgress: (p) => {
+          if (token === loadToken) set({ loadProgress: p });
+        },
+      });
+      if (token !== loadToken) return;
+      const scale = scaleFor(feats.values());
+      const tracks = attachFeatures(raw, feats, scale);
+      const ext = extents(tracks);
+      setLastPlaylistId(id);
+      set({
+        tracks,
+        scale,
+        playlistExtents: ext,
+        ranges: ext,
+        loadStatus: 'ready',
+        loadProgress: null,
+      });
+    } catch (e) {
+      if (token !== loadToken) return;
+      set({ loadStatus: 'error', loadProgress: null, error: msg(e) });
+    }
+  },
+
+  skipGapFill() {
+    gapAbort?.abort();
+  },
+
+  setRange(channel, range) {
+    const { ranges } = get();
+    if (!ranges) return;
+    const lo = Math.max(0, Math.min(1, range.lo));
+    const hi = Math.max(0, Math.min(1, range.hi));
+    set({ ranges: { ...ranges, [channel]: { lo: Math.min(lo, hi), hi: Math.max(lo, hi) } } });
+  },
+
+  resetRanges() {
+    const { playlistExtents } = get();
+    if (playlistExtents) set({ ranges: playlistExtents });
+  },
+
+  setReference(trackId) {
+    if (trackId === null) {
+      set((s) => ({ referenceTrackId: null, sortKey: s.sortKey === 'match' ? 'index' : s.sortKey }));
+      return;
+    }
+    const t = get().tracks.find((x) => x.id === trackId);
+    if (!t) return;
+    set(t.norm ? { referenceTrackId: trackId, ranges: rangesFromSimilar(t, get().tracks), sortKey: 'match' } : { referenceTrackId: trackId, sortKey: 'match' });
+  },
+
+  setSort(key) {
+    if (key === 'match' && !get().referenceTrackId) return;
+    set({ sortKey: key });
+  },
+
+  toggleExcluded(trackId) {
+    const next = new Set(get().excluded);
+    if (!next.delete(trackId)) next.add(trackId);
+    set({ excluded: next });
+  },
+
+  setNewPlaylistName(name) {
+    set({ newPlaylistName: name });
+  },
+
+  async save() {
+    const s = get();
+    if (!s.ranges || s.saveStatus === 'saving') return;
+    const token = loadToken;
+    set({ saveStatus: 'saving', error: null });
+    try {
+      const matching = getMatching(s.tracks, s.sortKey, s.referenceTrackId, s.ranges, s.excluded);
+      const name = s.newPlaylistName.trim() || 'TONAL playlist';
+      const res = await createPlaylist(name, matching.map((t) => t.uri));
+      if (token !== loadToken) return;
+      set({ saveStatus: 'saved', savedPlaylistUrl: res.url, savedSignature: saveSignature(s.newPlaylistName, matching) });
+    } catch (e) {
+      if (token !== loadToken) return;
+      set({ saveStatus: 'error', error: msg(e) });
+    }
+  },
+
+  signOut() {
+    loadToken++;
+    usePlayer.getState().shutdown();
+    logout();
+    setLastPlaylistId(null);
+    set({ ...initial, excluded: new Set() });
+  },
+}));
+
+// ---- Derived data: identity-memoised so unrelated state changes return the same reference ----
+
+function memo<A extends unknown[], R>(fn: (...a: A) => R): (...a: A) => R {
+  let last: A | null = null;
+  let out: R;
+  return (...a: A) => {
+    if (last && last.length === a.length && last.every((v, i) => v === a[i])) return out;
+    last = a;
+    out = fn(...a);
+    return out;
+  };
+}
+
+const findRef = (tracks: Track[], id: string | null) => (id ? (tracks.find((t) => t.id === id) ?? null) : null);
+
+const getSims = memo((tracks: Track[], refId: string | null): Map<string, number> =>
+  similarityMap(tracks, findRef(tracks, refId)));
+
+const getBaseSorted = memo((tracks: Track[], sortKey: SortKey, refId: string | null): Track[] =>
+  sortTracks(tracks, sortKey, findRef(tracks, refId), getSims(tracks, refId)));
+
+export interface PassingInfo {
+  ids: Set<string>;
+  count: number;
+  durationMs: number;
+}
+
+const getPassing = memo((tracks: Track[], ranges: Ranges | null, excluded: Set<string>): PassingInfo => {
+  const ids = new Set<string>();
+  let durationMs = 0;
+  if (ranges) {
+    for (const t of tracks) {
+      if (passes(t, ranges, excluded)) {
+        ids.add(t.id);
+        durationMs += t.durationMs;
+      }
+    }
+  }
+  return { ids, count: ids.size, durationMs };
+});
+
+/** Sorted by the current key, then passing tracks first, failing next, featureless last. O(n) per range change. */
+const getSorted = memo((tracks: Track[], sortKey: SortKey, refId: string | null, passing: PassingInfo): Track[] =>
+  partitionByPassing(getBaseSorted(tracks, sortKey, refId), passing.ids));
+
+const getMatching = (
+  tracks: Track[], sortKey: SortKey, refId: string | null, ranges: Ranges | null, excluded: Set<string>,
+): Track[] => {
+  const passing = getPassing(tracks, ranges, excluded);
+  return getSorted(tracks, sortKey, refId, passing).slice(0, passing.count);
+};
+
+const getMatchingMemo = memo(getMatching);
+
+/** Reference track object, or null. */
+export const useReferenceTrack = (): Track | null =>
+  useStore((s) => findRef(s.tracks, s.referenceTrackId));
+
+/** Similarity (0-100) per track id against the reference; empty Map when no reference. */
+export const useSimilarityMap = (): Map<string, number> =>
+  getSims(useStore((s) => s.tracks), useStore((s) => s.referenceTrackId));
+
+/** All tracks: passing first, then the rest, each group in current sort order. */
+export const useSortedTracks = (): Track[] =>
+  getSorted(
+    useStore((s) => s.tracks), useStore((s) => s.sortKey), useStore((s) => s.referenceTrackId),
+    usePassing(),
+  );
+
+/** Passing ids, count and total duration (ms). Recomputes only when tracks/ranges/excluded change. */
+export const usePassing = (): PassingInfo =>
+  getPassing(useStore((s) => s.tracks), useStore((s) => s.ranges), useStore((s) => s.excluded));
+
+/** Passing tracks in current sorted order (for the banner collage and save). */
+export const useMatchingTracks = (): Track[] =>
+  getMatchingMemo(
+    useStore((s) => s.tracks), useStore((s) => s.sortKey), useStore((s) => s.referenceTrackId),
+    useStore((s) => s.ranges), useStore((s) => s.excluded),
+  );

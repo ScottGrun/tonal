@@ -1,0 +1,29 @@
+.content {
+  padding: 24px var(--gutter) 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.empty {
+  padding: 120px 28px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+@media (orientation: portrait) {
+  /* 60px top bar; --player-pad is 56px while the now-playing bar is visible (set in index.css). */
+  .screen {
+    height: calc(100dvh - var(--player-pad, 0px));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .content {
+    flex: 1;
+    min-height: 0;
+  }
+  .content > :not(:last-child) {
+    flex: none;
+  }
+}

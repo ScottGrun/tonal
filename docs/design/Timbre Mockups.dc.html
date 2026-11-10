@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&family=Space+Mono&family=Archivo:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>body{margin:0;background:#f0eee9;font-family:system-ui,sans-serif}a{color:inherit}a:hover{opacity:.8}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 12px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.6)}.dv-card{max-width:100%;border:1px solid rgba(0,0,0,.08);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}.dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5)}</style></helmet>
+<section class="dv-turn" id="t5">
+<div class="dv-thd"><a class="dv-tid" href="#t5">5</a><span class="dv-tname">3a faders with 4a's song ticks · no grey playlist bar, no reference line</span></div>
+<div class="dv-opts">
+<div class="dv-opt" id="5a">
+<div class="dv-olabel"><a class="dv-oid" href="#5a">5a</a>Each faint tick is one song in the playlist; ticks inside your range darken</div>
+<div class="dv-card" style="width:1224px;background:#efe9df;color:#1f1c18;font-family:'Archivo',sans-serif;padding:24px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:baseline;justify-content:space-between">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6d665b">TUNE · each tick is a song in the playlist</span>
+    <div style="display:flex;gap:16px;align-items:baseline"><span style="font-size:13px;white-space:nowrap"><b>{{ f5.n }} of 16</b> fit</span><span onClick="{{ f5.reset }}" style="font-size:13px;color:#6d665b;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Reset to full playlist</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px">
+    <sc-for list="{{ f5.ch }}" as="f" hint-placeholder-count="8">
+      <div style="background:#e6dfd2;border-radius:10px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:#6d665b">{{ f.name }}</span>
+        <div style="display:flex;flex-direction:column;align-items:center"><span style="font-size:19px;font-weight:700;white-space:nowrap">{{ f.val }}</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6d665b">{{ f.unit }}</span></div>
+        <div onPointerDown="{{ f.down }}" style="position:relative;width:44px;height:170px;margin:9px 0;cursor:ns-resize;touch-action:none">
+          <div style="position:absolute;left:20px;top:0;bottom:0;width:4px;border-radius:2px;background:#d9d1c3"></div>
+          <div style="position:absolute;left:8px;width:28px;background:oklch(0.72 0.15 50 / .28);border-left:1px solid oklch(0.62 0.15 50);border-right:1px solid oklch(0.62 0.15 50);box-sizing:border-box;top:{{ f.bandTop }};height:{{ f.bandH }}"></div>
+          <sc-for list="{{ f.ticks }}" as="t" hint-placeholder-count="16"><div style="position:absolute;left:14px;width:16px;height:1px;background:{{ t.bg5 }};top:{{ t.top }}"></div></sc-for>
+          <div style="position:absolute;left:0;width:44px;height:18px;border-radius:4px 4px 1px 1px;background:#1f1c18;display:flex;align-items:center;justify-content:center;top:{{ f.hiTop }}"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#efe9df;letter-spacing:.08em">MAX</span></div>
+          <div style="position:absolute;left:0;width:44px;height:18px;border-radius:1px 1px 4px 4px;background:#1f1c18;display:flex;align-items:center;justify-content:center;top:{{ f.loTop }}"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#efe9df;letter-spacing:.08em">MIN</span></div>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#8f8677;white-space:nowrap">list {{ f.span }}</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</div>
+</div>
+</section>
+<section class="dv-turn" id="t4">
+<div class="dv-thd"><a class="dv-tid" href="#t4">4</a><span class="dv-tname">Fader alternatives for <a class="dv-oid" href="#3a">3a</a> · all drag-able, same data</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="4a">
+<div class="dv-olabel"><a class="dv-oid" href="#4a">4a</a>Horizontal rails: every song is a tick, so you can see where the playlist bunches up</div>
+<div class="dv-card" style="width:640px;background:#efe9df;color:#1f1c18;font-family:'Archivo',sans-serif;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6d665b">TUNE</span>
+    <div style="display:flex;gap:16px;align-items:baseline"><span style="font-size:13px;white-space:nowrap"><b>{{ f4a.n }} of 16</b> fit</span><span onClick="{{ f4a.reset }}" style="font-size:13px;color:#6d665b;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Reset</span></div>
+  </div>
+  <sc-for list="{{ f4a.ch }}" as="f" hint-placeholder-count="8">
+    <div style="display:grid;grid-template-columns:96px minmax(0,1fr) 92px;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid #e0d8ca">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:#6d665b">{{ f.name }}</span>
+      <div onPointerDown="{{ f.down }}" style="position:relative;height:30px;cursor:ew-resize;touch-action:none">
+        <div style="position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:#d9d1c3"></div>
+        <div style="position:absolute;top:13px;height:4px;border-radius:2px;background:#a39a8a;left:{{ f.spanL }};width:{{ f.spanW }}"></div>
+        <div style="position:absolute;top:2px;height:26px;background:oklch(0.72 0.15 50 / .25);left:{{ f.loP }};width:{{ f.w }}"></div>
+        <sc-for list="{{ f.ticks }}" as="t" hint-placeholder-count="16"><div style="position:absolute;top:8px;width:2px;height:14px;margin-left:-1px;background:{{ t.bg }};left:{{ t.left }}"></div></sc-for>
+        <div style="position:absolute;top:0;width:10px;height:30px;margin-left:-5px;border-radius:3px;background:#1f1c18;left:{{ f.loP }}"></div>
+        <div style="position:absolute;top:0;width:10px;height:30px;margin-left:-5px;border-radius:3px;background:#1f1c18;left:{{ f.hiP }}"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:15px;font-weight:700;white-space:nowrap">{{ f.val }}</span><span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#8f8677;white-space:nowrap">list {{ f.span }}</span></div>
+    </div>
+  </sc-for>
+</div>
+</div>
+
+<div class="dv-opt" id="4b">
+<div class="dv-olabel"><a class="dv-oid" href="#4b">4b</a>Meter faders: the groove becomes a sideways histogram, lit orange inside your range</div>
+<div class="dv-card" style="width:640px;background:#efe9df;color:#1f1c18;font-family:'Archivo',sans-serif;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:baseline;justify-content:space-between">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6d665b">TUNE</span>
+    <div style="display:flex;gap:16px;align-items:baseline"><span style="font-size:13px;white-space:nowrap"><b>{{ f4b.n }} of 16</b> fit</span><span onClick="{{ f4b.reset }}" style="font-size:13px;color:#6d665b;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Reset</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px">
+    <sc-for list="{{ f4b.ch }}" as="f" hint-placeholder-count="8">
+      <div style="background:#e6dfd2;border-radius:10px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:8px">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.06em;color:#6d665b">{{ f.name }}</span>
+        <span style="font-size:13px;font-weight:700;white-space:nowrap">{{ f.val }}</span>
+        <div onPointerDown="{{ f.down }}" style="position:relative;width:52px;height:200px;margin:9px 0;cursor:ns-resize;touch-action:none">
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:2px">
+            <sc-for list="{{ f.bins }}" as="b" hint-placeholder-count="10"><div style="flex:1;display:flex;justify-content:center"><div style="height:100%;border-radius:2px;min-width:3px;width:{{ b.w }};background:{{ b.bg }}"></div></div></sc-for>
+          </div>
+          <div style="position:absolute;left:-4px;right:-4px;height:18px;border-radius:4px 4px 1px 1px;background:#1f1c18;display:flex;align-items:center;justify-content:center;top:{{ f.hiTop }}"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#efe9df;letter-spacing:.08em">MAX</span></div>
+          <div style="position:absolute;left:-4px;right:-4px;height:18px;border-radius:1px 1px 4px 4px;background:#1f1c18;display:flex;align-items:center;justify-content:center;top:{{ f.loTop }}"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#efe9df;letter-spacing:.08em">MIN</span></div>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#8f8677;white-space:nowrap">list {{ f.span }}</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="4c">
+<div class="dv-olabel"><a class="dv-oid" href="#4c">4c</a>Range knobs: drag around the dial to move the nearer end of the arc</div>
+<div class="dv-card" style="width:640px;background:#efe9df;color:#1f1c18;font-family:'Archivo',sans-serif;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:baseline;justify-content:space-between">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6d665b">TUNE</span>
+    <div style="display:flex;gap:16px;align-items:baseline"><span style="font-size:13px;white-space:nowrap"><b>{{ f4c.n }} of 16</b> fit</span><span onClick="{{ f4c.reset }}" style="font-size:13px;color:#6d665b;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Reset</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+    <sc-for list="{{ f4c.ch }}" as="f" hint-placeholder-count="8">
+      <div style="background:#e6dfd2;border-radius:10px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;color:#6d665b">{{ f.name }}</span>
+        <div onPointerDown="{{ f.down }}" style="position:relative;width:112px;height:112px;cursor:grab;touch-action:none">
+          <svg width="112" height="112" viewBox="0 0 96 96" style="position:absolute;inset:0">
+            <circle cx="48" cy="48" r="28" fill="#1f1c18"></circle>
+            <path d="{{ f.track }}" fill="none" stroke="#d3cab9" stroke-width="7" stroke-linecap="round"></path>
+            <path d="{{ f.arc }}" fill="none" stroke="oklch(0.66 0.15 50)" stroke-width="7" stroke-linecap="round"></path>
+            <circle cx="{{ f.lx }}" cy="{{ f.ly }}" r="5" fill="#1f1c18" stroke="#efe9df" stroke-width="2"></circle>
+            <circle cx="{{ f.hx }}" cy="{{ f.hy }}" r="5" fill="#1f1c18" stroke="#efe9df" stroke-width="2"></circle>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#efe9df;pointer-events:none"><span style="font-size:12px;font-weight:700;white-space:nowrap">{{ f.val }}</span></div>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#6d665b">{{ f.unit }}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#8f8677;white-space:nowrap">list {{ f.span }}</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "put <a class="dv-oid" href="#4a">4a</a> into the full 3a page" · "combine <a class="dv-oid" href="#4b">4b</a>'s histogram with 3a's fader look"</p>
+</section>
+<section class="dv-turn" id="t3">
+<div class="dv-thd"><a class="dv-tid" href="#t3">3</a><span class="dv-tname">Refining <a class="dv-oid" href="#2a">2a</a>: cover art, new-playlist banner, right-click for reference, every channel active, paged table</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="3a">
+<div class="dv-olabel"><a class="dv-oid" href="#3a">3a</a>Drag MAX/MIN on any fader · right-click a track to set it as reference, open its profile, or remove it · click headers to sort</div>
+<div ref="{{ card3 }}" onClick="{{ closeMenu3 }}" style="position:relative;width:1280px;display:flex;flex-direction:column;background:#efe9df;color:#1f1c18;font-family:'Archivo',sans-serif" class="dv-card">
+  <div style="height:60px;flex:none;display:flex;align-items:center;gap:20px;padding:0 28px;border-bottom:1px solid #ddd5c7">
+    <span style="font-weight:800;font-size:15px;letter-spacing:.22em">TIMBRE</span>
+    <div style="display:flex;align-items:center;gap:10px;border:1px solid #cfc6b6;border-radius:8px;padding:6px 12px 6px 6px;font-size:14px;cursor:pointer">
+      <div style="width:24px;height:24px;border-radius:4px;background:linear-gradient(135deg,oklch(0.55 0.09 250),oklch(0.35 0.07 300))"></div>
+      <span style="font-weight:500">Late Night Drive</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6d665b">16 tracks</span><span style="color:#6d665b">▾</span>
+    </div>
+    <div style="flex:1"></div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6d665b">sign out</span>
+  </div>
+  <div style="padding:24px 28px 28px;display:flex;flex-direction:column;gap:18px">
+    <div style="background:#1f1c18;color:#efe9df;border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:22px">
+      <div style="display:flex;align-items:center">
+        <sc-for list="{{ collage3 }}" as="c" hint-placeholder-count="5">
+          <div style="width:60px;height:60px;border-radius:6px;margin-right:-18px;box-shadow:0 0 0 2px #1f1c18;display:flex;align-items:flex-end;padding:6px;box-sizing:border-box;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.75);background:{{ c.art }}">{{ c.letter }}</div>
+        </sc-for>
+        <sc-if value="{{ hasMore3 }}" hint-placeholder-val="{{ true }}"><div style="width:60px;height:60px;border-radius:6px;background:#36312b;box-shadow:0 0 0 2px #1f1c18;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;color:#d9d1c3">{{ more3 }}</div></sc-if>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;min-width:0;margin-left:8px">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:oklch(0.72 0.15 50)">NEW PLAYLIST</span>
+        <div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:24px;font-weight:700">Late Night Drive (tuned)</span><span style="font-size:13px;color:#8f8677;cursor:pointer">rename</span></div>
+        <span style="font-size:13px;color:#b3aa9b">{{ n3 }} tracks · {{ dur3 }} · from Late Night Drive</span>
+      </div>
+      <div style="flex:1"></div>
+      <span style="background:#efe9df;color:#1f1c18;padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer" style-hover="background:#fff">Save to Spotify</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6d665b">TUNE · each tick is a song in the playlist</span>
+        <span onClick="{{ reset3 }}" style="font-size:13px;color:#6d665b;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Reset to full playlist</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px">
+        <sc-for list="{{ faders3 }}" as="f" hint-placeholder-count="8">
+          <div style="background:#e6dfd2;border-radius:10px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:#6d665b">{{ f.name }}</span>
+            <div style="display:flex;flex-direction:column;align-items:center"><span style="font-size:19px;font-weight:700;white-space:nowrap">{{ f.val }}</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6d665b">{{ f.unit }}</span></div>
+            <div onPointerDown="{{ f.down }}" style="position:relative;width:44px;height:170px;margin:9px 0;cursor:ns-resize;touch-action:none">
+              <div style="position:absolute;left:20px;top:0;bottom:0;width:4px;border-radius:2px;background:#d9d1c3"></div>
+              <div style="position:absolute;left:8px;width:28px;background:oklch(0.72 0.15 50 / .28);border-left:1px solid oklch(0.62 0.15 50);border-right:1px solid oklch(0.62 0.15 50);box-sizing:border-box;top:{{ f.bandTop }};height:{{ f.bandH }}"></div>
+              <sc-for list="{{ f.ticks }}" as="t" hint-placeholder-count="16"><div style="position:absolute;left:14px;width:16px;height:1px;background:{{ t.bg }};top:{{ t.top }}"></div></sc-for>
+              <div style="position:absolute;left:0;width:44px;height:18px;border-radius:4px 4px 1px 1px;background:#1f1c18;display:flex;align-items:center;justify-content:center;top:{{ f.hiTop }}"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#efe9df;letter-spacing:.08em">MAX</span></div>
+              <div style="position:absolute;left:0;width:44px;height:18px;border-radius:1px 1px 4px 4px;background:#1f1c18;display:flex;align-items:center;justify-content:center;top:{{ f.loTop }}"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#efe9df;letter-spacing:.08em">MIN</span></div>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#8f8677;white-space:nowrap">list {{ f.span }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="border:1px solid #ddd5c7;border-radius:12px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #ddd5c7">
+        <div style="width:28px;height:28px;border-radius:4px;background:{{ ref3.art }}"></div>
+        <span style="font-size:13px"><span style="color:#6d665b">Reference </span><span style="font-weight:600">{{ ref3.t }}</span><span style="color:#6d665b"> · {{ ref3.a }}</span></span>
+        <div style="flex:1"></div>
+        <span style="font-size:12px;color:#8f8677">Right-click any track for options</span>
+      </div>
+      <div style="display:grid;grid-template-columns:24px 34px minmax(0,1fr) 44px 40px repeat(6,96px) 48px;gap:12px;align-items:center;height:36px;padding:0 16px;background:#e6dfd2;font-family:'JetBrains Mono',monospace;font-size:11px">
+        <sc-for list="{{ cols3 }}" as="c" hint-placeholder-count="12"><span onClick="{{ c.onClick }}" style="cursor:pointer;white-space:nowrap;color:{{ c.color }}">{{ c.label }}</span></sc-for>
+      </div>
+      <div style="height:460px;overflow-y:auto;overscroll-behavior:contain">
+      <sc-for list="{{ rows3 }}" as="r" hint-placeholder-count="10">
+        <div onContextMenu="{{ r.ctx }}" style="display:grid;grid-template-columns:24px 34px minmax(0,1fr) 44px 40px repeat(6,96px) 48px;gap:12px;align-items:center;height:46px;padding:0 16px;border-top:1px solid #e0d8ca;font-size:13.5px;cursor:context-menu;background:{{ r.bg }}" style-hover="background:#e9e2d6">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8f8677">{{ r.n }}</span>
+          <div style="width:34px;height:34px;border-radius:4px;display:flex;align-items:flex-end;padding:3px 4px;box-sizing:border-box;font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,.75);opacity:{{ r.op }};background:{{ r.art }}">{{ r.letter }}</div>
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:{{ r.op }};text-decoration:{{ r.deco }}"><span style="font-weight:600">{{ r.t }}</span><span style="color:#6d665b"> · {{ r.a }}</span></span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;opacity:{{ r.op }}">{{ r.bpm }}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;opacity:{{ r.op }}">{{ r.cam }}</span>
+          <div style="display:flex;align-items:center;gap:8px;opacity:{{ r.op }}"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.eW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.eN }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;opacity:{{ r.op }}"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.dW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.dN }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;opacity:{{ r.op }}"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.vW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.vN }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;opacity:{{ r.op }}"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.acW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.acN }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;opacity:{{ r.op }}"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.ldW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.ldN }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;opacity:{{ r.op }}"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.inW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.inN }}</span></div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:oklch(0.55 0.15 50);opacity:{{ r.op }}">{{ r.simTxt }}</span>
+        </div>
+      </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;padding:10px 16px;border-top:1px solid #ddd5c7;font-family:'JetBrains Mono',monospace;font-size:12px;color:#6d665b"><span>{{ total3 }} tracks · scroll for more</span></div>
+    </div>
+  </div>
+  <sc-if value="{{ menuOpen3 }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;z-index:10;width:230px;background:#1f1c18;color:#efe9df;border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(31,28,24,.3);font-size:13.5px;left:{{ menu3.left }};top:{{ menu3.top }}">
+      <div style="padding:8px 10px 6px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#8f8677;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ menu3.title }}</div>
+      <div onClick="{{ menu3.useRef }}" style="padding:8px 10px;border-radius:6px;cursor:pointer" style-hover="background:#36312b"><span style="color:oklch(0.72 0.15 50)">●</span>  Use as reference</div>
+      <div onClick="{{ menu3.profile }}" style="padding:8px 10px;border-radius:6px;cursor:pointer" style-hover="background:#36312b">View sound profile</div>
+      <div onClick="{{ menu3.toggleEx }}" style="padding:8px 10px;border-radius:6px;cursor:pointer" style-hover="background:#36312b">{{ menu3.exLabel }}</div>
+    </div>
+  </sc-if>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "update <a class="dv-oid" href="#2b">2b</a> to match <a class="dv-oid" href="#3a">3a</a>" · "show the save-to-Spotify confirmation" · "add a sign-in screen in this style"</p>
+</section>
+<section class="dv-turn" id="t2">
+<div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Information from <a class="dv-oid" href="#1a">1a</a>, faders and look from <a class="dv-oid" href="#1c">1c</a> · two screens, one flow</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="2a">
+<div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Playlist sound view: drag faders to set targets, lock a channel to filter on it, click headers to sort, click a row to make it the reference</div>
+<div class="dv-card" style="width:1280px;display:flex;flex-direction:column;background:#efe9df;color:#1f1c18;font-family:'Archivo',sans-serif">
+  <div style="height:60px;flex:none;display:flex;align-items:center;gap:20px;padding:0 28px;border-bottom:1px solid #ddd5c7">
+    <span style="font-weight:800;font-size:15px;letter-spacing:.22em">TIMBRE</span>
+    <div style="display:flex;align-items:center;gap:10px;border:1px solid #cfc6b6;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer"><span style="font-weight:500">Late Night Drive</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6d665b">16 tracks</span><span style="color:#6d665b">▾</span></div>
+    <div style="flex:1"></div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6d665b">sign out</span>
+  </div>
+  <div style="padding:24px 28px 28px;display:flex;flex-direction:column;gap:18px">
+    <div style="background:#1f1c18;color:#efe9df;border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:18px">
+      <div style="width:60px;height:60px;border-radius:6px;background:repeating-linear-gradient(45deg,#2c2823 0 4px,#36312b 4px 8px)"></div>
+      <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:oklch(0.72 0.15 50)">SOUNDS LIKE</span>
+        <span style="font-size:22px;font-weight:700">{{ ref2.t }}</span>
+        <span style="font-size:13px;color:#b3aa9b">{{ ref2.a }}</span>
+      </div>
+      <div style="display:flex;gap:20px;margin-left:20px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#d9d1c3">
+        <span>{{ ref2.bpm }} BPM</span><span>{{ ref2.cam }} · {{ ref2.key }}</span><span>{{ ref2.dbTxt }}</span>
+      </div>
+      <div style="flex:1"></div>
+      <span onClick="{{ snap2 }}" style="padding:9px 14px;border-radius:8px;border:1px solid #4a443c;font-size:13px;cursor:pointer" style-hover="background:#2c2823">Snap faders to reference</span>
+      <a href="#2b" style="padding:9px 14px;border-radius:8px;background:#efe9df;color:#1f1c18;font-size:13px;font-weight:500;text-decoration:none">View sound profile →</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px">
+      <sc-for list="{{ faders2 }}" as="f" hint-placeholder-count="8">
+        <div style="background:#e6dfd2;border-radius:10px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:#6d665b">{{ f.name }}</span>
+          <div style="display:flex;flex-direction:column;align-items:center;opacity:{{ f.valOp }}"><span style="font-size:19px;font-weight:700;white-space:nowrap">{{ f.val }}</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6d665b">{{ f.unit }}</span></div>
+          <div onPointerDown="{{ f.down }}" style="position:relative;width:44px;height:170px;margin:9px 0;cursor:ns-resize;touch-action:none">
+            <div style="position:absolute;left:20px;top:0;bottom:0;width:4px;border-radius:2px;background:#cfc6b6"></div>
+            <div style="position:absolute;left:8px;width:28px;background:oklch(0.72 0.15 50 / .28);border-left:1px solid oklch(0.62 0.15 50);border-right:1px solid oklch(0.62 0.15 50);box-sizing:border-box;top:{{ f.bandTop }};height:{{ f.bandH }};opacity:{{ f.bandOp }}"></div>
+            <div style="position:absolute;left:-6px;width:56px;height:2px;background:oklch(0.62 0.15 50);top:{{ f.refTop }}"></div>
+            <div style="position:absolute;left:0;width:44px;height:18px;border-radius:4px 4px 1px 1px;background:#1f1c18;display:flex;align-items:center;justify-content:center;top:{{ f.hiTop }};opacity:{{ f.valOp }}"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#efe9df;letter-spacing:.08em">MAX</span></div>
+            <div style="position:absolute;left:0;width:44px;height:18px;border-radius:1px 1px 4px 4px;background:#1f1c18;display:flex;align-items:center;justify-content:center;top:{{ f.loTop }};opacity:{{ f.valOp }}"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#efe9df;letter-spacing:.08em">MIN</span></div>
+          </div>
+          <span onClick="{{ f.toggle }}" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;padding:5px 10px;border-radius:999px;border:1px solid #1f1c18;cursor:pointer;background:{{ f.lockBg }};color:{{ f.lockFg }}">{{ f.lock }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;font-size:13px;color:#6d665b">
+      <span>Drag MAX and MIN to set each range. The orange line marks the reference song. Locked channels filter; free ones are ignored.</span>
+      <div style="flex:1"></div>
+      <span style="font-size:14px"><span style="font-weight:700;color:#1f1c18">{{ n2 }} of 16</span> tracks fit</span>
+      <span style="background:oklch(0.62 0.15 50);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer" style-hover="background:oklch(0.57 0.15 50)">Save to Spotify as new playlist</span>
+    </div>
+    <div style="border:1px solid #ddd5c7;border-radius:12px;overflow:hidden">
+      <div style="display:grid;grid-template-columns:30px minmax(0,1fr) 52px 48px repeat(6,100px) 56px;gap:12px;align-items:center;height:38px;padding:0 16px;background:#e6dfd2;font-family:'JetBrains Mono',monospace;font-size:11px">
+        <sc-for list="{{ cols2 }}" as="c" hint-placeholder-count="11"><span onClick="{{ c.onClick }}" style="cursor:pointer;white-space:nowrap;color:{{ c.color }}">{{ c.label }}</span></sc-for>
+      </div>
+      <sc-for list="{{ rows2 }}" as="r" hint-placeholder-count="16">
+        <div onClick="{{ r.pick }}" style="display:grid;grid-template-columns:30px minmax(0,1fr) 52px 48px repeat(6,100px) 56px;gap:12px;align-items:center;height:40px;padding:0 16px;border-top:1px solid #e0d8ca;font-size:13.5px;cursor:pointer;opacity:{{ r.op }};background:{{ r.bg }}" style-hover="background:#e9e2d6">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8f8677">{{ r.n }}</span>
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-weight:600">{{ r.t }}</span><span style="color:#6d665b"> · {{ r.a }}</span></span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px">{{ r.bpm }}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px">{{ r.cam }}</span>
+          <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.eW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.eN }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.dW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.dN }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.vW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.vN }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.acW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.acN }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.ldW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.ldN }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:#1f1c18;width:{{ r.inW }}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6d665b;width:22px">{{ r.inN }}</span></div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:oklch(0.55 0.15 50)">{{ r.simTxt }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="2b">
+<div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a>Song sound profile: plain-language read of the reference, plus the songs in the playlist that sound like it</div>
+<div class="dv-card" style="width:1280px;display:flex;flex-direction:column;background:#efe9df;color:#1f1c18;font-family:'Archivo',sans-serif">
+  <div style="height:60px;flex:none;display:flex;align-items:center;gap:20px;padding:0 28px;border-bottom:1px solid #ddd5c7">
+    <span style="font-weight:800;font-size:15px;letter-spacing:.22em">TIMBRE</span>
+    <a href="#2a" style="font-size:14px;color:#6d665b;text-decoration:none">← Late Night Drive</a>
+    <div style="flex:1"></div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6d665b">sign out</span>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 440px">
+    <div style="padding:28px;display:flex;flex-direction:column;gap:20px">
+      <div style="background:#1f1c18;color:#efe9df;border-radius:12px;padding:24px;display:flex;gap:24px">
+        <div style="width:180px;height:180px;flex:none;border-radius:8px;background:repeating-linear-gradient(45deg,#2c2823 0 5px,#36312b 5px 10px);display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;font-family:'JetBrains Mono',monospace;font-size:10px;color:#8f8677">album art</div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:0;flex:1">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:oklch(0.72 0.15 50)">SOUND PROFILE</span>
+          <span style="font-size:42px;font-weight:800;letter-spacing:-.02em;line-height:1.05">{{ ref2.t }}</span>
+          <span style="font-size:15px;color:#b3aa9b">{{ ref2.a }}</span>
+          <span style="font-size:16px;line-height:1.45;color:#e6dfd2;margin-top:8px;max-width:520px;text-wrap:pretty">{{ summary2 }}</span>
+          <div style="flex:1"></div>
+          <div style="display:flex;align-items:center;gap:28px">
+            <div style="display:flex;flex-direction:column"><span style="font-size:30px;font-weight:700">{{ ref2.bpm }}</span><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#b3aa9b">BPM · {{ ref2.tempoDesc }}</span></div>
+            <div style="display:flex;flex-direction:column"><span style="font-size:30px;font-weight:700">{{ ref2.cam }}</span><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#b3aa9b">{{ ref2.key }}</span></div>
+            <div style="flex:1"></div>
+            <span style="padding:10px 16px;border-radius:999px;background:#efe9df;color:#1f1c18;font-size:13px;font-weight:600;cursor:pointer">▶  Play preview</span>
+          </div>
+        </div>
+      </div>
+      <div style="background:#e6dfd2;border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:18px">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:#6d665b">HOW IT SOUNDS</span>
+        <sc-for list="{{ prof2 }}" as="p" hint-placeholder-count="6">
+          <div style="display:grid;grid-template-columns:130px minmax(0,1fr) 56px;gap:16px;align-items:center">
+            <span style="font-size:14px;font-weight:600">{{ p.name }}</span>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div style="height:10px;border-radius:5px;background:#d9d1c3;overflow:hidden">
+                <div style="height:10px;border-radius:5px;background:#1f1c18;width:{{ p.fill }}"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:#8f8677"><span>{{ p.lo }}</span><span>{{ p.hi }}</span></div>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right">{{ p.val }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="border-left:1px solid #ddd5c7;padding:28px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em">SOUNDS LIKE THIS</span><span style="font-size:13px;color:#6d665b">{{ nLike2 }} close matches</span></div>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{ like2 }}" as="m" hint-placeholder-count="7">
+          <div onClick="{{ m.pick }}" style="display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid #e0d8ca;cursor:pointer" style-hover="background:#e9e2d6">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:12px;align-items:center">
+              <div style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.t }}</span><span style="font-size:12px;color:#6d665b">{{ m.a }} · {{ m.bpm }} BPM · {{ m.cam }}</span></div>
+              <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600">{{ m.simTxt }}</span><div style="width:90px;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:oklch(0.62 0.15 50);width:{{ m.simW }}"></div></div></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <sc-for list="{{ m.why }}" as="c" hint-placeholder-count="2"><span style="font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid #cfc6b6;color:#6d665b">{{ c.w }}</span></sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="flex:1"></div>
+      <a href="#3a" style="text-align:center;padding:14px;border-radius:10px;background:#1f1c18;color:#efe9df;font-weight:600;font-size:14px;text-decoration:none" style-hover="background:#36312b">Tune the playlist with this as reference</a>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "add the sign-in screen in this style" · "show 2a with no reference picked, just plain range filters" · "a darker night-mode version of <a class="dv-oid" href="#2a">2a</a>"</p>
+</section>
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Three ways to tune a playlist by sound · click any song to make it the reference</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1a">
+<div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Console: range filters in a sidebar, sortable track table ranked by "sounds like"</div>
+<div class="dv-card" style="width:1280px;height:800px;display:flex;flex-direction:column;background:#f7f7f5;color:#18181b;font-family:'Instrument Sans',sans-serif">
+  <div style="height:60px;flex:none;display:flex;align-items:center;gap:20px;padding:0 24px;border-bottom:1px solid #e4e4e0">
+    <div style="display:flex;align-items:center;gap:9px"><div style="width:20px;height:20px;border-radius:50%;background:oklch(0.55 0.18 270)"></div><span style="font-weight:600;font-size:17px">Timbre</span></div>
+    <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e1e1dc;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer"><span style="font-weight:500">Late Night Drive</span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#77776f">16 tracks</span><span style="color:#77776f">▾</span></div>
+    <div style="flex:1"></div>
+    <span style="font-size:13px;color:#66665f">Connected to Spotify</span>
+    <div style="width:32px;height:32px;border-radius:50%;background:repeating-linear-gradient(45deg,#e2e2dd 0 4px,#ebebe7 4px 8px)"></div>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="width:300px;flex:none;border-right:1px solid #e4e4e0;padding:24px;display:flex;flex-direction:column;gap:22px;box-sizing:border-box">
+      <div style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#77776f">Tune this playlist</div>
+      <sc-for list="{{ filtersA }}" as="f" hint-placeholder-count="5">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:500">{{ f.name }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#55554f">{{ f.label }}</span></div>
+          <div style="position:relative;height:16px">
+            <div style="position:absolute;left:0;right:0;top:7px;height:3px;border-radius:2px;background:#e1e1dc"></div>
+            <div style="position:absolute;top:7px;height:3px;border-radius:2px;background:oklch(0.55 0.18 270);left:{{ f.left }};width:{{ f.width }}"></div>
+            <div style="position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid oklch(0.55 0.18 270);box-sizing:border-box;left:{{ f.left }}"></div>
+            <div style="position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid oklch(0.55 0.18 270);box-sizing:border-box;left:{{ f.right }}"></div>
+          </div>
+        </div>
+      </sc-for>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:14px;font-weight:500">Key</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:13px">
+          <span style="padding:5px 10px;border-radius:999px;border:1px solid #dcdcd6;background:#fff">Any</span>
+          <span style="padding:5px 10px;border-radius:999px;background:oklch(0.55 0.18 270);color:#fff">Harmonic with reference</span>
+          <span style="padding:5px 10px;border-radius:999px;border:1px solid #dcdcd6;background:#fff">Same key</span>
+        </div>
+      </div>
+      <div style="flex:1"></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:14px;color:#55554f"><span style="font-weight:600;color:#18181b">{{ countA }} of 16</span> tracks fit</div>
+        <div style="background:oklch(0.55 0.18 270);color:#fff;text-align:center;padding:12px;border-radius:8px;font-weight:500;font-size:14px;cursor:pointer" style-hover="background:oklch(0.5 0.18 270)">Save as new playlist</div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:0;padding:24px;display:flex;flex-direction:column;gap:16px">
+      <div style="background:#fff;border:1px solid #e4e4e0;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:16px">
+        <div style="width:52px;height:52px;border-radius:6px;background:repeating-linear-gradient(45deg,#e2e2dd 0 4px,#ebebe7 4px 8px)"></div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:11px;font-weight:600;letter-spacing:.08em;color:oklch(0.55 0.18 270)">SOUNDS LIKE</span>
+          <span style="font-size:17px;font-weight:600">{{ seedA.t }}</span>
+          <span style="font-size:13px;color:#66665f">{{ seedA.a }}</span>
+        </div>
+        <div style="display:flex;gap:18px;margin-left:24px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#33332f">
+          <span>{{ seedA.bpm }} BPM</span><span>{{ seedA.cam }} · {{ seedA.key }}</span><span>Energy {{ seedA.eTxt }}</span>
+        </div>
+        <div style="flex:1"></div>
+        <span style="font-size:12px;color:#88887f">Click any row to use it as the reference</span>
+      </div>
+      <div style="flex:1;min-height:0;overflow:hidden;background:#fff;border:1px solid #e4e4e0;border-radius:10px">
+        <div style="display:grid;grid-template-columns:36px minmax(0,1fr) 64px 72px 110px 110px 110px 72px;gap:12px;align-items:center;height:36px;padding:0 16px;border-bottom:1px solid #ececea;font-size:12px;color:#77776f;font-weight:500">
+          <span>#</span><span>Title</span><span>BPM</span><span>Key</span><span>Energy</span><span>Dance</span><span>Mood</span><span style="color:#18181b">Match ↓</span>
+        </div>
+        <sc-for list="{{ rowsA }}" as="r" hint-placeholder-count="12">
+          <div onClick="{{ r.pick }}" style="display:grid;grid-template-columns:36px minmax(0,1fr) 64px 72px 110px 110px 110px 72px;gap:12px;align-items:center;height:37px;padding:0 16px;border-bottom:1px solid #f1f1ee;font-size:13.5px;cursor:pointer;opacity:{{ r.op }};background:{{ r.bg }}" style-hover="background:#f4f4f1">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#88887f">{{ r.n }}</span>
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-weight:500">{{ r.t }}</span><span style="color:#77776f"> · {{ r.a }}</span></span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:12.5px">{{ r.bpm }}</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:12.5px">{{ r.cam }}</span>
+            <div style="height:5px;background:#eeeeeb;border-radius:3px"><div style="height:5px;border-radius:3px;background:#3f3f3a;width:{{ r.eW }}"></div></div>
+            <div style="height:5px;background:#eeeeeb;border-radius:3px"><div style="height:5px;border-radius:3px;background:#3f3f3a;width:{{ r.dW }}"></div></div>
+            <div style="height:5px;background:#eeeeeb;border-radius:3px"><div style="height:5px;border-radius:3px;background:#3f3f3a;width:{{ r.vW }}"></div></div>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500;color:oklch(0.5 0.18 270)">{{ r.simTxt }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="1b">
+<div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Sound map: every song plotted by tempo × energy, reference pulls in its neighbours</div>
+<div class="dv-card" style="width:1280px;height:800px;display:flex;flex-direction:column;background:#0e0f11;color:#ecebe8;font-family:'Space Grotesk',sans-serif">
+  <div style="height:56px;flex:none;display:flex;align-items:center;gap:18px;padding:0 24px;border-bottom:1px solid #1f2125">
+    <span style="font-weight:600;font-size:17px;letter-spacing:-.01em">timbre</span>
+    <span style="color:#3a3d43">/</span>
+    <span style="font-size:14px">Late Night Drive ▾</span>
+    <div style="flex:1"></div>
+    <div style="display:flex;gap:8px;font-family:'Space Mono',monospace;font-size:12px">
+      <span style="padding:6px 10px;border:1px solid #2a2d33;border-radius:6px">X  Tempo ▾</span>
+      <span style="padding:6px 10px;border:1px solid #2a2d33;border-radius:6px">Y  Energy ▾</span>
+    </div>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="flex:1;position:relative;padding:28px">
+      <div style="position:absolute;left:84px;right:28px;top:28px;bottom:64px">
+        <sc-for list="{{ xticks }}" as="x" hint-placeholder-count="4">
+          <div style="position:absolute;top:0;bottom:0;width:1px;background:#1c1e22;left:{{ x.pos }}"><span style="position:absolute;bottom:-24px;left:-12px;font-family:'Space Mono',monospace;font-size:11px;color:#6b6f77">{{ x.label }}</span></div>
+        </sc-for>
+        <sc-for list="{{ yticks }}" as="y" hint-placeholder-count="3">
+          <div style="position:absolute;left:0;right:0;height:1px;background:#1c1e22;top:{{ y.pos }}"><span style="position:absolute;left:-40px;top:-8px;font-family:'Space Mono',monospace;font-size:11px;color:#6b6f77">{{ y.label }}</span></div>
+        </sc-for>
+        <div style="position:absolute;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;border:1px dashed #5b5f68;background:radial-gradient(circle,rgba(255,255,255,.07),rgba(255,255,255,0) 70%);left:{{ seedPosB.left }};top:{{ seedPosB.top }}"></div>
+        <sc-for list="{{ dotsB }}" as="d" hint-placeholder-count="16">
+          <div onClick="{{ d.pick }}" style="position:absolute;transform:translate(-50%,-50%);cursor:pointer;left:{{ d.left }};top:{{ d.top }};opacity:{{ d.op }}">
+            <div style="border-radius:50%;width:{{ d.size }};height:{{ d.size }};background:{{ d.color }};box-shadow:{{ d.ring }}" style-hover="transform:scale(1.25)"></div>
+            <sc-if value="{{ d.label }}" hint-placeholder-val="{{ false }}">
+              <span style="position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:10px;white-space:nowrap;font-size:12px;color:#d5d4d0">{{ d.t }}</span>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <span style="position:absolute;bottom:20px;left:50%;font-family:'Space Mono',monospace;font-size:11px;color:#8b8f97;letter-spacing:.08em">TEMPO (BPM) →</span>
+      <span style="position:absolute;left:14px;top:50%;transform:rotate(-90deg);transform-origin:left top;font-family:'Space Mono',monospace;font-size:11px;color:#8b8f97;letter-spacing:.08em">ENERGY →</span>
+      <div style="position:absolute;left:100px;top:40px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:#9a9ea6;background:rgba(14,15,17,.8);padding:10px 12px;border:1px solid #1f2125;border-radius:8px">
+        <div style="display:flex;align-items:center;gap:8px"><span>Colour = mood</span><span>sad</span><div style="width:80px;height:6px;border-radius:3px;background:linear-gradient(90deg,oklch(0.78 0.14 260),oklch(0.78 0.14 160),oklch(0.78 0.14 60))"></div><span>happy</span></div>
+        <div>Size = danceability</div>
+      </div>
+    </div>
+    <div style="width:400px;flex:none;border-left:1px solid #1f2125;padding:24px;display:flex;flex-direction:column;gap:18px;box-sizing:border-box">
+      <span style="font-family:'Space Mono',monospace;font-size:11px;color:#8b8f97;letter-spacing:.1em">REFERENCE</span>
+      <div style="display:flex;gap:14px;align-items:center">
+        <div style="width:64px;height:64px;border-radius:6px;background:repeating-linear-gradient(45deg,#1b1d21 0 4px,#23262b 4px 8px)"></div>
+        <div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:22px;font-weight:600;letter-spacing:-.01em">{{ seedB.t }}</span><span style="font-size:13px;color:#9a9ea6">{{ seedB.a }}</span></div>
+      </div>
+      <div style="display:flex;gap:28px">
+        <div style="display:flex;flex-direction:column"><span style="font-size:30px;font-weight:500">{{ seedB.bpm }}</span><span style="font-family:'Space Mono',monospace;font-size:11px;color:#8b8f97">BPM</span></div>
+        <div style="display:flex;flex-direction:column"><span style="font-size:30px;font-weight:500">{{ seedB.cam }}</span><span style="font-family:'Space Mono',monospace;font-size:11px;color:#8b8f97">{{ seedB.key }}</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <sc-for list="{{ profB }}" as="p" hint-placeholder-count="4">
+          <div style="display:grid;grid-template-columns:96px 1fr 36px;align-items:center;gap:10px;font-size:13px"><span style="color:#b5b8be">{{ p.n }}</span><div style="height:4px;background:#1f2125;border-radius:2px"><div style="height:4px;border-radius:2px;background:#ecebe8;width:{{ p.w }}"></div></div><span style="font-family:'Space Mono',monospace;font-size:11px;color:#9a9ea6">{{ p.v }}</span></div>
+        </sc-for>
+      </div>
+      <div style="height:1px;background:#1f2125"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:500">{{ nB }} songs within reach</span><span style="font-family:'Space Mono',monospace;font-size:11px;color:#8b8f97">≥ 80% match</span></div>
+      <div style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden">
+        <sc-for list="{{ listB }}" as="m" hint-placeholder-count="6">
+          <div onClick="{{ m.pick }}" style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #18191c;cursor:pointer" style-hover="background:#15171a">
+            <div style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14px">{{ m.t }}</span><span style="font-size:12px;color:#8b8f97">{{ m.a }} · {{ m.bpm }} BPM</span></div>
+            <span style="font-family:'Space Mono',monospace;font-size:12px;color:{{ m.color }}">{{ m.simTxt }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#ecebe8;color:#0e0f11;text-align:center;padding:13px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer" style-hover="background:#fff">Pull into new playlist</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="1c">
+<div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Mixing desk: reference sets each fader, lock or loosen channels to widen the output</div>
+<div class="dv-card" style="width:1280px;height:800px;display:flex;flex-direction:column;background:#efe9df;color:#1f1c18;font-family:'Archivo',sans-serif">
+  <div style="height:60px;flex:none;display:flex;align-items:center;gap:20px;padding:0 28px;border-bottom:1px solid #ddd5c7">
+    <span style="font-weight:800;font-size:15px;letter-spacing:.22em">TIMBRE</span>
+    <span style="font-size:14px;color:#6d665b">Late Night Drive · 16 tracks</span>
+    <div style="flex:1"></div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6d665b">sign out</span>
+  </div>
+  <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 440px;min-height:0">
+    <div style="padding:28px;display:flex;flex-direction:column;gap:20px">
+      <div style="background:#1f1c18;color:#efe9df;border-radius:12px;padding:20px;display:flex;align-items:center;gap:20px">
+        <div style="width:84px;height:84px;border-radius:6px;background:repeating-linear-gradient(45deg,#2c2823 0 4px,#36312b 4px 8px)"></div>
+        <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:oklch(0.72 0.15 50)">REFERENCE TRACK</span>
+          <span style="font-size:30px;font-weight:700;letter-spacing:-.01em">{{ seedC.t }}</span>
+          <span style="font-size:14px;color:#b3aa9b">{{ seedC.a }}</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-end;height:80px">
+          <sc-for list="{{ sigC }}" as="s" hint-placeholder-count="6">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:80px"><div style="width:14px;border-radius:2px;background:oklch(0.72 0.15 50);height:{{ s.h }}"></div><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#8f8677">{{ s.k }}</span></div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;flex:1">
+        <sc-for list="{{ fadersC }}" as="f" hint-placeholder-count="6">
+          <div style="background:#e6dfd2;border-radius:10px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:12px">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:#6d665b">{{ f.name }}</span>
+            <span style="font-size:22px;font-weight:700">{{ f.val }}</span>
+            <div style="position:relative;width:44px;height:240px">
+              <div style="position:absolute;left:20px;top:0;bottom:0;width:4px;border-radius:2px;background:#cfc6b6"></div>
+              <div style="position:absolute;left:8px;width:28px;border-radius:4px;background:oklch(0.72 0.15 50 / .28);border:1px solid oklch(0.62 0.15 50);box-sizing:border-box;top:{{ f.bandTop }};height:{{ f.bandH }}"></div>
+              <div style="position:absolute;left:0;width:44px;height:18px;border-radius:4px;background:#1f1c18;display:flex;align-items:center;justify-content:center;cursor:grab;top:{{ f.knobTop }}"><div style="width:26px;height:2px;background:#efe9df"></div></div>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6d665b">{{ f.tol }}</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;padding:5px 10px;border-radius:999px;background:{{ f.lockBg }};color:{{ f.lockFg }}">{{ f.lock }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;font-size:13px;color:#6d665b">
+        <span style="padding:9px 14px;border-radius:8px;background:#1f1c18;color:#efe9df;font-weight:500">Match reference</span>
+        <span style="padding:9px 14px;border-radius:8px;border:1px solid #cfc6b6">Reset</span>
+        <span>Locked channels stay strict. Free channels can drift inside the orange band.</span>
+      </div>
+    </div>
+    <div style="border-left:1px solid #ddd5c7;padding:28px;display:flex;flex-direction:column;gap:14px;min-height:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em">OUTPUT</span><span style="font-size:13px;color:#6d665b">{{ nC }} tracks</span></div>
+      <div style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden">
+        <sc-for list="{{ outC }}" as="o" hint-placeholder-count="9">
+          <div onClick="{{ o.pick }}" style="display:grid;grid-template-columns:26px minmax(0,1fr) 90px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #e0d8ca;cursor:pointer" style-hover="background:#e9e2d6">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8f8677">{{ o.n }}</span>
+            <div style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ o.t }}</span><span style="font-size:12px;color:#6d665b">{{ o.a }} · {{ o.bpm }} BPM · {{ o.cam }}</span></div>
+            <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600">{{ o.simTxt }}</span><div style="width:90px;height:4px;background:#ddd5c7;border-radius:2px"><div style="height:4px;border-radius:2px;background:oklch(0.62 0.15 50);width:{{ o.simW }}"></div></div></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:oklch(0.62 0.15 50);color:#fff;text-align:center;padding:14px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer" style-hover="background:oklch(0.57 0.15 50)">Save to Spotify as “Late Night Drive (tuned)”</div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "add the sign-in and playlist picker screens in the style of <a class="dv-oid" href="#1b">1b</a>" · "combine the map from <a class="dv-oid" href="#1b">1b</a> with the faders from <a class="dv-oid" href="#1c">1c</a>" · "mobile version of <a class="dv-oid" href="#1a">1a</a>"</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const TR = [
+  {t:'Glass Hours',a:'Nadia Vale',bpm:118,n:8,l:'A',key:'A minor',e:.72,d:.68,v:.41,ac:.12},
+  {t:'Northbound',a:'The Lowlights',bpm:124,n:9,l:'A',key:'E minor',e:.81,d:.74,v:.52,ac:.05},
+  {t:'Salt & Static',a:'Ivo Marr',bpm:96,n:5,l:'B',key:'E♭ major',e:.44,d:.58,v:.63,ac:.48},
+  {t:'Paper Moon Motel',a:'June Okafor',bpm:82,n:2,l:'A',key:'E♭ minor',e:.31,d:.42,v:.28,ac:.71},
+  {t:'Neon Psalm',a:'KYRA',bpm:128,n:8,l:'A',key:'A minor',e:.88,d:.79,v:.46,ac:.03},
+  {t:'Undertow',a:'Halcyon Drive',bpm:112,n:7,l:'A',key:'D minor',e:.66,d:.61,v:.33,ac:.18},
+  {t:'Slow Burn Avenue',a:'Mateo Ríos',bpm:102,n:4,l:'B',key:'A♭ major',e:.55,d:.71,v:.69,ac:.22},
+  {t:'Cathedral FM',a:'Wren & Co.',bpm:140,n:10,l:'A',key:'B minor',e:.92,d:.64,v:.38,ac:.02},
+  {t:'Afterglow Tape',a:'Lumen Field',bpm:121,n:8,l:'B',key:'C major',e:.70,d:.77,v:.62,ac:.09},
+  {t:'Quiet Engine',a:'Sora Lind',bpm:88,n:1,l:'A',key:'A♭ minor',e:.27,d:.39,v:.22,ac:.83},
+  {t:'Overpass',a:'The Lowlights',bpm:116,n:8,l:'A',key:'A minor',e:.69,d:.66,v:.44,ac:.14},
+  {t:'Heatwave Static',a:'Dani Cole',bpm:108,n:6,l:'B',key:'B♭ major',e:.61,d:.82,v:.78,ac:.11},
+  {t:'Blue Hour Run',a:'Pilot Season',bpm:126,n:9,l:'A',key:'E minor',e:.84,d:.70,v:.49,ac:.06},
+  {t:'Moth Light',a:'Ada Sterne',bpm:74,n:3,l:'A',key:'B♭ minor',e:.22,d:.31,v:.19,ac:.88},
+  {t:'Concrete Bloom',a:'Nadia Vale',bpm:120,n:7,l:'A',key:'D minor',e:.75,d:.69,v:.37,ac:.10},
+  {t:'Velvet Interstate',a:'Oro',bpm:98,n:11,l:'B',key:'A major',e:.48,d:.63,v:.57,ac:.35}
+].map(x => ({...x, cam: x.n + x.l, eTxt: x.e.toFixed(2)}));
+
+const EX = [[-6.1,.08],[-5.2,.02],[-9.8,.31],[-12.4,.05],[-4.3,.12],[-7.5,.44],[-7.9,.03],[-3.8,.62],[-6.6,.18],[-14.2,.71],[-6.4,.22],[-5.9,.01],[-5.0,.35],[-16.8,.58],[-5.8,.09],[-9.1,.27]];
+TR.forEach((t, i) => { t.db = EX[i][0]; t.ins = EX[i][1]; });
+const CH = [
+  { k: 'tempo', name: 'TEMPO', norm: t => (t.bpm - 60) / 120, tol: .06, fmt: v => Math.round(60 + v * 120), unit: 'BPM' },
+  { k: 'key', name: 'KEY', norm: t => t.n / 12, tol: .09 },
+  { k: 'energy', name: 'ENERGY', norm: t => t.e, tol: .15, fmt: v => Math.round(v * 100), unit: 'of 100' },
+  { k: 'dance', name: 'DANCE', norm: t => t.d, tol: .15, fmt: v => Math.round(v * 100), unit: 'of 100' },
+  { k: 'mood', name: 'MOOD', norm: t => t.v, tol: .2, fmt: v => Math.round(v * 100), unit: 'dark → bright' },
+  { k: 'acoustic', name: 'ACOUSTIC', norm: t => t.ac, tol: .2, fmt: v => Math.round(v * 100), unit: 'of 100' },
+  { k: 'loud', name: 'LOUDNESS', norm: t => (t.db + 20) / 20, tol: .15, fmt: v => Math.round(v * 20 - 20), unit: 'dB' },
+  { k: 'instr', name: 'INSTRUMENTAL', norm: t => t.ins, tol: .2, fmt: v => Math.round(v * 100), unit: 'of 100' }
+];
+const sim2 = (s, t) => {
+  const k = Math.min(keyDist(s, t), 3) * .1;
+  const d = Math.sqrt(((s.bpm - t.bpm) / 30) ** 2 * .8 + (s.e - t.e) ** 2 + (s.d - t.d) ** 2 + (s.v - t.v) ** 2 + (s.ac - t.ac) ** 2 + ((s.db - t.db) / 20) ** 2 + (s.ins - t.ins) ** 2 + k * k);
+  return Math.round(Math.max(0, 100 * (1 - d)));
+};
+const bucket = (v, cuts, words) => { for (let i = 0; i < cuts.length; i++) if (v < cuts[i]) return words[i]; return words[words.length - 1]; };
+const DESC = {
+  tempo: t => bucket(t.bpm, [90, 115, 130], ['Slow', 'Mid-tempo', 'Upbeat', 'Fast']),
+  energy: t => bucket(t.e, [.35, .6, .8], ['Calm', 'Steady', 'Driving', 'Intense']),
+  dance: t => bucket(t.d, [.4, .65], ['Loose', 'Swaying', 'Danceable']),
+  mood: t => bucket(t.v, [.3, .5, .7], ['Dark', 'Bittersweet', 'Warm', 'Bright']),
+  acoustic: t => bucket(t.ac, [.2, .5], ['Electronic', 'Mixed', 'Acoustic']),
+  loud: t => bucket(t.db, [-10, -6], ['Quiet', 'Medium', 'Loud']),
+  instr: t => bucket(t.ins, [.2, .6], ['Vocal', 'Some vocals', 'Instrumental'])
+};
+const pct = v => Math.round(Math.max(0, Math.min(1, v)) * 1000) / 10 + '%';
+const keyDist = (a, b) => { const dn = Math.min(Math.abs(a.n - b.n), 12 - Math.abs(a.n - b.n)); return dn + (a.l !== b.l ? .5 : 0); };
+const sim = (s, t) => {
+  const k = Math.min(keyDist(s, t), 3) * .1;
+  const d = Math.sqrt(((s.bpm - t.bpm) / 30) ** 2 * .8 + (s.e - t.e) ** 2 + (s.d - t.d) ** 2 + (s.v - t.v) ** 2 + (s.ac - t.ac) ** 2 + k * k);
+  return Math.round(Math.max(0, 100 * (1 - d / .9)));
+};
+const moodColor = v => `oklch(0.78 0.14 ${Math.round(260 - v * 200)})`;
+
+class Component extends DCLogic {
+  state = { a: 0, b: 0, c: 0, r: 0, rg: null, r3: 0, rg3: null, sort3: 'match', ex3: {}, page3: 0, menu3: null, lk: { tempo: true, key: true, energy: true }, sort: 'match' };
+  card3 = React.createRef();
+  dragFor(k, rg, sk = 'rg') {
+    return e => {
+      if (e.button === 2) return;
+      e.preventDefault();
+      const el = e.currentTarget;
+      const val = ev => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(1, 1 - (ev.clientY - r.top) / r.height)); };
+      const cur = (this.state[sk] || rg)[k], v0 = val(e);
+      const which = Math.abs(v0 - cur.hi) < Math.abs(v0 - cur.lo) ? 'hi' : 'lo';
+      const upd = ev => {
+        const v = val(ev);
+        this.setState(s => {
+          const all = s[sk] || rg, c = { ...all[k] };
+          if (which === 'hi') c.hi = Math.max(v, c.lo); else c.lo = Math.min(v, c.hi);
+          return { [sk]: { ...all, [k]: c } };
+        });
+      };
+      const up = () => { window.removeEventListener('pointermove', upd); window.removeEventListener('pointerup', up); };
+      upd(e);
+      window.addEventListener('pointermove', upd);
+      window.addEventListener('pointerup', up);
+    };
+  }
+  drag4(sk, k, rg, mode) {
+    return e => {
+      if (e.button === 2) return;
+      e.preventDefault();
+      const el = e.currentTarget;
+      const val = ev => {
+        const r = el.getBoundingClientRect();
+        let v;
+        if (mode === 'h') v = (ev.clientX - r.left) / r.width;
+        else if (mode === 'v') v = 1 - (ev.clientY - r.top) / r.height;
+        else { const a = Math.atan2(ev.clientX - (r.left + r.width / 2), -(ev.clientY - (r.top + r.height / 2))) * 180 / Math.PI; v = (a + 135) / 270; }
+        return Math.max(0, Math.min(1, v));
+      };
+      const cur = (this.state[sk] || rg)[k], v0 = val(e);
+      const which = Math.abs(v0 - cur.hi) < Math.abs(v0 - cur.lo) ? 'hi' : 'lo';
+      const upd = ev => {
+        const v = val(ev);
+        this.setState(s => {
+          const all = s[sk] || rg, c = { ...all[k] };
+          if (which === 'hi') c.hi = Math.max(v, c.lo); else c.lo = Math.min(v, c.hi);
+          return { [sk]: { ...all, [k]: c } };
+        });
+      };
+      const up = () => { window.removeEventListener('pointermove', upd); window.removeEventListener('pointerup', up); };
+      upd(e);
+      window.addEventListener('pointermove', upd);
+      window.addEventListener('pointerup', up);
+    };
+  }
+  turn4() {
+    const ext = Object.fromEntries(CH.map(c => { const vs = TR.map(c.norm); return [c.k, { lo: Math.min(...vs), hi: Math.max(...vs) }]; }));
+    const def = { ...ext, tempo: { lo: 40 / 120, hi: 70 / 120 }, energy: { lo: .5, hi: .9 } };
+    const keyFmt = v => Math.min(12, Math.max(1, Math.round(v * 12)));
+    const pt = v => { const a = (-135 + 270 * v) * Math.PI / 180; return [48 + 38 * Math.sin(a), 48 - 38 * Math.cos(a)]; };
+    const arc = (lo, hi) => { const [x1, y1] = pt(lo), [x2, y2] = pt(Math.max(hi, lo + .001)); return `M${x1.toFixed(2)} ${y1.toFixed(2)} A38 38 0 ${(hi - lo) * 270 > 180 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`; };
+    const rng = (a, b) => (String(a)[0] === '-' || String(b)[0] === '-') ? `${String(a).replace('-', '−')} to ${String(b).replace('-', '−')}` : a + '–' + b;
+    const build = (sk, mode) => {
+      const rg = this.state[sk] || def;
+      const pass = t => CH.every(c => { const v = c.norm(t); return v >= rg[c.k].lo - .005 && v <= rg[c.k].hi + .005; });
+      const ch = CH.map(c => {
+        const { lo, hi } = rg[c.k], f = c.k === 'key' ? keyFmt : c.fmt, e = ext[c.k];
+        const vs = TR.map(c.norm), bins = Array(10).fill(0);
+        vs.forEach(v => bins[Math.min(9, Math.floor(v * 10))]++);
+        const mx = Math.max(...bins);
+        const [lx, ly] = pt(lo), [hx, hy] = pt(hi);
+        return {
+          name: mode === 'v' && c.k === 'instr' ? 'INSTR.' : c.name, val: rng(f(lo), f(hi)), unit: c.k === 'key' ? 'Camelot' : c.unit, span: rng(f(e.lo), f(e.hi)),
+          loP: pct(lo), hiP: pct(hi), w: pct(hi - lo), spanL: pct(e.lo), spanW: pct(e.hi - e.lo),
+          hiTop: `calc(${pct(1 - hi)} - 9px)`, loTop: `calc(${pct(1 - lo)} - 9px)`, bandTop: pct(1 - hi), bandH: pct(hi - lo),
+          ticks: vs.map(v => { const inR = v >= lo - .005 && v <= hi + .005; return { left: pct(v), top: pct(1 - v), bg: inR ? '#1f1c18' : '#c4baa8', bg5: inR ? 'rgba(31,28,24,.36)' : 'rgba(31,28,24,.14)' }; }),
+          refTop: pct(1 - c.norm(TR[this.state.r3])),
+          bins: bins.map((n, b) => ({ w: pct(n / mx), bg: (b + .5) / 10 >= lo && (b + .5) / 10 <= hi ? 'oklch(0.66 0.15 50)' : '#d3cab9' })).reverse(),
+          track: arc(0, 1), arc: arc(lo, hi), lx, ly, hx, hy,
+          down: this.drag4(sk, c.k, rg, mode)
+        };
+      });
+      return { ch, n: TR.filter(pass).length, reset: () => this.setState({ [sk]: ext }) };
+    };
+    return { f5: build('rg5', 'v'), f4a: build('rg4a', 'h'), f4b: build('rg4b', 'v'), f4c: build('rg4c', 'k') };
+  }
+  turn3() {
+    const S = this.state, ri = S.r3, ref = TR[ri], ex = S.ex3, sort = S.sort3;
+    const cl = v => Math.max(0, Math.min(1, v));
+    const DUR = [214, 236, 198, 251, 203, 229, 244, 187, 219, 262, 208, 195, 226, 281, 232, 247];
+    const art = i => { const h = (i * 137 + 20) % 360; return `linear-gradient(135deg, oklch(0.64 0.1 ${h}), oklch(0.4 0.08 ${(h + 50) % 360}))`; };
+    const ext = Object.fromEntries(CH.map(c => { const vs = TR.map(c.norm); return [c.k, { lo: Math.min(...vs), hi: Math.max(...vs) }]; }));
+    const rg = S.rg3 || { ...ext, tempo: { lo: 40 / 120, hi: 70 / 120 }, energy: { lo: .5, hi: .9 } };
+    const pass = t => CH.every(c => { const v = c.norm(t); return v >= rg[c.k].lo - .005 && v <= rg[c.k].hi + .005; });
+    const keyFmt = v => Math.min(12, Math.max(1, Math.round(v * 12)));
+    const faders3 = CH.map(c => {
+      const { lo, hi } = rg[c.k], f = c.k === 'key' ? keyFmt : c.fmt, e = ext[c.k];
+      return {
+        name: c.name, val: f(lo) + '–' + f(hi), unit: c.k === 'key' ? 'Camelot' : c.unit,
+        hiTop: `calc(${pct(1 - hi)} - 9px)`, loTop: `calc(${pct(1 - lo)} - 9px)`, refTop: pct(1 - c.norm(ref)),
+        bandTop: pct(1 - hi), bandH: pct(hi - lo), span: f(e.lo) + '–' + f(e.hi),
+        ticks: TR.map(t => { const v = c.norm(t), inR = v >= lo - .005 && v <= hi + .005; return { top: pct(1 - v), bg: inR ? 'rgba(31,28,24,.36)' : 'rgba(31,28,24,.14)' }; }),
+        down: this.dragFor(c.k, rg, 'rg3')
+      };
+    });
+    const SK = { match: r => r.sim, bpm: r => r.bpm, key: r => r.n, e: r => r.e, d: r => r.d, v: r => r.v, ac: r => r.ac, db: r => r.db, ins: r => r.ins };
+    const all = TR.map((t, i) => ({ ...t, i, sim: i === ri ? 101 : sim2(ref, t) })).sort((x, y) => SK[sort](y) - SK[sort](x));
+    const fits = all.filter(r => pass(r) && !ex[r.i]);
+    const P = 10, pages = Math.ceil(all.length / P), pg = Math.min(S.page3, pages - 1);
+    const rows3 = all.map((r, k) => {
+      const ok = pass(r) && !ex[r.i];
+      return {
+        ...r, n: k + 1, op: ok ? 1 : .35, deco: ex[r.i] ? 'line-through' : 'none', bg: r.i === ri ? '#e6dfd2' : 'transparent',
+        art: art(r.i), letter: r.t[0], simTxt: r.i === ri ? 'REF' : ex[r.i] ? '—' : r.sim + '%',
+        eW: pct(r.e), eN: Math.round(r.e * 100), dW: pct(r.d), dN: Math.round(r.d * 100), vW: pct(r.v), vN: Math.round(r.v * 100),
+        acW: pct(r.ac), acN: Math.round(r.ac * 100), ldW: pct((r.db + 20) / 20), ldN: Math.round(r.db), inW: pct(r.ins), inN: Math.round(r.ins * 100),
+        ctx: e => {
+          e.preventDefault();
+          const c = this.card3.current; if (!c) return;
+          const b = c.getBoundingClientRect(), s = b.width / c.offsetWidth;
+          this.setState({ menu3: { x: (e.clientX - b.left) / s, y: (e.clientY - b.top) / s, i: r.i } });
+        }
+      };
+    });
+    const cols3 = [['#', null], ['', null], ['Title', null], ['BPM', 'bpm'], ['Key', 'key'], ['Energy', 'e'], ['Dance', 'd'], ['Mood', 'v'], ['Acoustic', 'ac'], ['Loudness', 'db'], ['Instrumental', 'ins'], ['Match', 'match']]
+      .map(([label, k]) => ({ label: label + (k && sort === k ? ' ↓' : ''), color: k && sort === k ? '#1f1c18' : '#8f8677', onClick: () => k && this.setState({ sort3: k, page3: 0 }) }));
+    const m = S.menu3;
+    const snap = i => Object.fromEntries(CH.map(c => { const v = c.norm(TR[i]); return [c.k, { lo: cl(v - c.tol), hi: cl(v + c.tol) }]; }));
+    const menu3 = m ? {
+      left: m.x + 'px', top: m.y + 'px', title: TR[m.i].t, exLabel: ex[m.i] ? 'Add back to new playlist' : 'Remove from new playlist',
+      useRef: () => this.setState({ r3: m.i, rg3: snap(m.i), menu3: null, sort3: 'match', page3: 0 }),
+      profile: () => { this.setState({ r: m.i, menu3: null }); location.hash = '#2b'; },
+      toggleEx: () => this.setState(s => ({ ex3: { ...s.ex3, [m.i]: !s.ex3[m.i] }, menu3: null }))
+    } : { left: '0px', top: '0px' };
+    const secs = fits.reduce((a, r) => a + DUR[r.i], 0);
+    return {
+      ref3: { ...ref, art: art(ri), letter: ref.t[0] }, faders3, rows3, cols3, menu3, menuOpen3: !!m, card3: this.card3,
+      closeMenu3: () => this.state.menu3 && this.setState({ menu3: null }),
+      reset3: () => this.setState({ rg3: ext }),
+      n3: fits.length, dur3: Math.round(secs / 60) + ' min',
+      collage3: fits.slice(0, 5).map(r => ({ art: art(r.i), letter: r.t[0] })), more3: '+' + Math.max(0, fits.length - 5), hasMore3: fits.length > 5,
+      total3: all.length, pageTxt3: `${pg * P + 1}–${Math.min(all.length, pg * P + P)} of ${all.length}`,
+      pages3: Array.from({ length: pages }, (_, i) => ({ label: i + 1, bg: i === pg ? '#1f1c18' : 'transparent', fg: i === pg ? '#efe9df' : '#1f1c18', go: () => this.setState({ page3: i }) })),
+      prev3: () => this.setState({ page3: Math.max(0, pg - 1) }), next3: () => this.setState({ page3: Math.min(pages - 1, pg + 1) })
+    };
+  }
+  turn2() {
+    const ri = this.state.r, ref = TR[ri], lk = this.state.lk, sort = this.state.sort;
+    const cl = v => Math.max(0, Math.min(1, v));
+    const rg = this.state.rg || Object.fromEntries(CH.map(c => { const v = c.norm(ref); return [c.k, { lo: cl(v - c.tol), hi: cl(v + c.tol) }]; }));
+    const pass = t => CH.every(c => { if (!lk[c.k]) return true; const v = c.norm(t); return v >= rg[c.k].lo - .005 && v <= rg[c.k].hi + .005; });
+    const setRef = i => () => this.setState({ r: i, rg: null });
+    const keyFmt = v => Math.min(12, Math.max(1, Math.round(v * 12)));
+    const faders2 = CH.map(c => {
+      const { lo, hi } = rg[c.k], on = !!lk[c.k], f = c.k === 'key' ? keyFmt : c.fmt;
+      return {
+        name: c.name, val: f(lo) + '–' + f(hi), unit: c.k === 'key' ? 'Camelot' : c.unit,
+        hiTop: `calc(${pct(1 - hi)} - 9px)`, loTop: `calc(${pct(1 - lo)} - 9px)`, refTop: pct(1 - c.norm(ref)),
+        bandTop: pct(1 - hi), bandH: pct(hi - lo), bandOp: on ? 1 : .35, valOp: on ? 1 : .4,
+        lock: on ? 'LOCKED' : 'FREE', lockBg: on ? '#1f1c18' : 'transparent', lockFg: on ? '#efe9df' : '#6d665b',
+        toggle: () => this.setState(s => ({ lk: { ...s.lk, [c.k]: !s.lk[c.k] } })), down: this.dragFor(c.k, rg)
+      };
+    });
+    const SK = { match: r => r.sim, bpm: r => r.bpm, key: r => r.n, e: r => r.e, d: r => r.d, v: r => r.v, ac: r => r.ac, db: r => r.db, ins: r => r.ins };
+    const rows = TR.map((t, i) => ({ ...t, i, sim: i === ri ? 101 : sim2(ref, t) })).sort((x, y) => SK[sort](y) - SK[sort](x));
+    const rows2 = rows.map((r, k) => ({
+      ...r, n: k + 1, op: pass(r) ? 1 : .35, bg: r.i === ri ? '#e6dfd2' : 'transparent', simTxt: r.i === ri ? 'REF' : r.sim + '%',
+      eW: pct(r.e), eN: Math.round(r.e * 100), dW: pct(r.d), dN: Math.round(r.d * 100), vW: pct(r.v), vN: Math.round(r.v * 100),
+      acW: pct(r.ac), acN: Math.round(r.ac * 100), ldW: pct((r.db + 20) / 20), ldN: Math.round(r.db), inW: pct(r.ins), inN: Math.round(r.ins * 100),
+      pick: setRef(r.i)
+    }));
+    const cols2 = [['#', null], ['Title', null], ['BPM', 'bpm'], ['Key', 'key'], ['Energy', 'e'], ['Dance', 'd'], ['Mood', 'v'], ['Acoustic', 'ac'], ['Loudness', 'db'], ['Instrumental', 'ins'], ['Match', 'match']]
+      .map(([label, k]) => ({ label: label + (k && sort === k ? ' ↓' : ''), color: k && sort === k ? '#1f1c18' : '#8f8677', onClick: () => k && this.setState({ sort: k }) }));
+    const ends = { energy: ['Calm', 'Intense'], dance: ['Loose', 'Danceable'], mood: ['Dark', 'Bright'], acoustic: ['Electronic', 'Acoustic'], loud: ['Quiet', 'Loud'], instr: ['Vocals', 'Instrumental'] };
+    const names = { energy: 'Energy', dance: 'Danceability', mood: 'Mood', acoustic: 'Acousticness', loud: 'Loudness', instr: 'Instrumental' };
+    const prof2 = CH.filter(c => ends[c.k]).map(c => ({
+      name: names[c.k], desc: DESC[c.k](ref), val: c.fmt(c.norm(ref)) + (c.k === 'loud' ? ' dB' : ''), pos: `calc(${pct(c.norm(ref))} - 5px)`, fill: pct(c.norm(ref)), cells: Array.from({ length: 20 }, (_, j) => ({ bg: j < Math.max(1, Math.round(c.norm(ref) * 20)) ? '#1f1c18' : '#d9d1c3' })), lo: ends[c.k][0], hi: ends[c.k][1]
+    }));
+    const ac = DESC.acoustic(ref), ins = DESC.instr(ref);
+    const summary2 = `${DESC.tempo(ref)}, ${DESC.energy(ref).toLowerCase()} and ${DESC.mood(ref).toLowerCase()}. ` +
+      (ac === 'Electronic' ? 'Mostly electronic' : ac === 'Acoustic' ? 'Mostly acoustic' : 'Part electronic, part acoustic') +
+      (ins === 'Vocal' ? ', with vocals up front.' : ins === 'Instrumental' ? ', mostly instrumental.' : ', with some vocals.');
+    const ranked = TR.map((t, i) => ({ ...t, i, sim: sim2(ref, t) })).filter(t => t.i !== ri).sort((x, y) => y.sim - x.sim);
+    const like2 = ranked.slice(0, 7).map(t => {
+      const why = [], kd = keyDist(ref, t), db = Math.abs(ref.bpm - t.bpm);
+      if (kd === 0) why.push('Same key'); else if (kd <= 1) why.push('Harmonic key');
+      if (db === 0) why.push('Same tempo'); else if (db <= 5) why.push('±' + db + ' BPM');
+      if (Math.abs(ref.e - t.e) <= .08) why.push('Similar energy');
+      if (Math.abs(ref.v - t.v) <= .08) why.push('Same mood');
+      if (Math.abs(ref.ac - t.ac) <= .08) why.push('Same texture');
+      return { ...t, simTxt: t.sim + '%', simW: pct(t.sim / 100), why: why.slice(0, 3).map(w => ({ w })), pick: setRef(t.i) };
+    });
+    return {
+      ref2: { ...ref, dbTxt: Math.round(ref.db) + ' dB', tempoDesc: DESC.tempo(ref) }, faders2, rows2, cols2, n2: TR.filter(pass).length,
+      snap2: () => this.setState({ rg: null }), prof2, summary2, like2, nLike2: ranked.filter(t => t.sim >= 75).length
+    };
+  }
+  rank(i) {
+    const s = TR[i];
+    return TR.map((t, j) => ({ ...t, i: j, sim: j === i ? 100 : sim(s, t) })).sort((x, y) => y.sim - x.sim);
+  }
+  renderVals() {
+    const set = (k, i) => () => this.setState({ [k]: i });
+    // 1a
+    const sa = TR[this.state.a];
+    const inA = t => t.bpm >= 100 && t.bpm <= 130 && t.e >= .5 && t.d >= .5 && t.v <= .7 && t.ac <= .4 && keyDist(sa, t) <= 1;
+    const rowsA = this.rank(this.state.a).map((r, k) => ({
+      ...r, n: k + 1, op: inA(r) ? 1 : .32, bg: r.i === this.state.a ? 'oklch(0.96 0.025 270)' : 'transparent',
+      eW: pct(r.e), dW: pct(r.d), vW: pct(r.v), simTxt: r.i === this.state.a ? 'ref' : r.sim + '%', pick: set('a', r.i)
+    }));
+    const fr = (name, label, lo, hi) => ({ name, label, left: pct(lo), right: pct(hi), width: pct(hi - lo) });
+    const filtersA = [
+      fr('Tempo', '100–130 BPM', (100 - 60) / 120, (130 - 60) / 120),
+      fr('Energy', '0.50–1.00', .5, 1), fr('Danceability', '0.50–1.00', .5, 1),
+      fr('Mood', 'dark → 0.70', 0, .7), fr('Acousticness', '0.00–0.40', 0, .4)
+    ];
+    // 1b
+    const sb = TR[this.state.b];
+    const rb = this.rank(this.state.b);
+    const simB = {}; rb.forEach(r => simB[r.i] = r.sim);
+    const top3 = rb.slice(1, 4).map(r => r.i);
+    const xp = bpm => pct((bpm - 70) / 75), yp = e => pct(1 - e);
+    const dotsB = TR.map((t, i) => {
+      const isSeed = i === this.state.b;
+      return { t: t.t, left: xp(t.bpm), top: yp(t.e), size: Math.round(10 + t.d * 16) + 'px', color: moodColor(t.v),
+        op: isSeed || simB[i] >= 80 ? 1 : .3, ring: isSeed ? '0 0 0 3px #0e0f11, 0 0 0 5px #ecebe8' : 'none',
+        label: isSeed || top3.includes(i), pick: set('b', i) };
+    });
+    const listB = rb.slice(1, 9).map(r => ({ ...r, simTxt: r.sim + '%', color: r.sim >= 80 ? '#ecebe8' : '#5b5f68', pick: set('b', r.i) }));
+    const profB = [['Energy', sb.e], ['Danceability', sb.d], ['Mood', sb.v], ['Acoustic', sb.ac]].map(([n, v]) => ({ n, v: v.toFixed(2), w: pct(v) }));
+    // 1c
+    const sc = TR[this.state.c];
+    const H = 240;
+    const ch = [
+      ['TEMPO', String(sc.bpm), (sc.bpm - 60) / 120, .06, '±7 BPM', true],
+      ['KEY', sc.cam, sc.n / 12, .09, '±1 step', true],
+      ['ENERGY', sc.eTxt, sc.e, .12, '±0.12', false],
+      ['GROOVE', sc.d.toFixed(2), sc.d, .15, '±0.15', false],
+      ['MOOD', sc.v.toFixed(2), sc.v, .2, '±0.20', false],
+      ['ACOUSTIC', sc.ac.toFixed(2), sc.ac, .15, '±0.15', false]
+    ];
+    const fadersC = ch.map(([name, val, v, tol, tolTxt, locked]) => {
+      const top = Math.max(0, 1 - v - tol), bot = Math.min(1, 1 - v + tol);
+      return { name, val, tol: tolTxt, knobTop: Math.round((1 - v) * H - 9) + 'px', bandTop: Math.round(top * H) + 'px', bandH: Math.round((bot - top) * H) + 'px',
+        lock: locked ? 'LOCKED' : 'FREE', lockBg: locked ? '#1f1c18' : 'transparent', lockFg: locked ? '#efe9df' : '#6d665b' };
+    });
+    const sigC = [['T', (sc.bpm - 60) / 120], ['K', sc.n / 12], ['E', sc.e], ['G', sc.d], ['M', sc.v], ['A', sc.ac]].map(([k, v]) => ({ k, h: Math.round(8 + v * 54) + 'px' }));
+    const outC = this.rank(this.state.c).filter(r => r.sim >= 60 && Math.abs(r.bpm - sc.bpm) <= 7 && keyDist(sc, r) <= 1)
+      .map((r, k) => ({ ...r, n: String(k + 1).padStart(2, '0'), simTxt: r.i === this.state.c ? 'REF' : r.sim + '%', simW: pct(r.sim / 100), pick: set('c', r.i) }));
+    return {
+      seedA: sa, rowsA, filtersA, countA: TR.filter(inA).length,
+      seedB: sb, dotsB, listB, profB, nB: rb.filter(r => r.sim >= 80).length - 1,
+      seedPosB: { left: xp(sb.bpm), top: yp(sb.e) },
+      xticks: [80, 100, 120, 140].map(b => ({ label: b, pos: xp(b) })),
+      yticks: [.25, .5, .75].map(e => ({ label: e.toFixed(2), pos: yp(e) })),
+      seedC: sc, fadersC, sigC, outC, nC: outC.length, ...this.turn2(), ...this.turn3(), ...this.turn4()
+    };
+  }
+}
+</script>
+</body>
+</html>

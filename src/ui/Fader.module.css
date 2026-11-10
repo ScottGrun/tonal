@@ -1,0 +1,91 @@
+.card {
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 14px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.name {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.value {
+  font-weight: 700;
+  font-size: 19px;
+  white-space: nowrap;
+}
+.unit {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: -4px;
+}
+.area {
+  position: relative;
+  width: 44px;
+  height: 170px;
+  margin: 9px 0;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+.groove {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--groove);
+}
+.band {
+  position: absolute;
+  left: 8px;
+  width: 28px;
+  background: var(--accent-band);
+  border-left: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+}
+.canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 170px;
+  pointer-events: none;
+}
+.handle {
+  position: absolute;
+  left: 0;
+  width: 44px;
+  height: 18px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+.handle:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.max {
+  border-radius: 4px 4px 1px 1px;
+}
+.min {
+  border-radius: 1px 1px 4px 4px;
+}
+.foot {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--muted-2);
+  white-space: nowrap;
+}

@@ -1,0 +1,202 @@
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import { displayValue, type Channel, type SortKey, type Track } from '../domain';
+import { usePlayer } from '../player/store';
+import { usePassing, useReferenceTrack, useSimilarityMap, useSortedTracks, useStore } from '../state/store';
+import ContextMenu from './ContextMenu';
+import s from './TrackTable.module.css';
+
+const ROW_H = 46;
+const ATTRS: Channel[] = ['energy', 'dance', 'mood', 'acoustic', 'loudness', 'instrumental'];
+const ATTR_LABELS: Record<string, string> = {
+  energy: 'Energy',
+  dance: 'Dance',
+  mood: 'Mood',
+  acoustic: 'Acoustic',
+  loudness: 'Loudness',
+  instrumental: 'Instrumental',
+};
+
+/** Cover with a hover play/pause overlay. Subscribes to a coarse per-row state, never to position. */
+const CoverPlay = memo(function CoverPlay({ track: t }: { track: Track }) {
+  const mode = usePlayer((p) =>
+    p.status === 'premium-required' || p.status === 'unsupported'
+      ? 'off'
+      : p.currentTrackId === t.id
+        ? p.paused
+          ? 'paused'
+          : 'playing'
+        : 'idle',
+  );
+  const toggle = usePlayer((p) => p.toggle);
+  return (
+    <span className={s.cover}>
+      {t.albumArt ? <img className={s.art} src={t.albumArt} alt="" loading="lazy" /> : <span className={s.art} />}
+      {mode !== 'off' && (
+        <button
+          type="button"
+          className={`${s.playBtn} ${mode === 'playing' ? s.isPlaying : mode === 'paused' ? s.isCurrent : ''}`}
+          aria-label={mode === 'playing' ? `Pause ${t.title}` : `Play ${t.title}`}
+          onClick={() => void toggle(t)}
+        >
+          {mode === 'playing' ? '❚❚' : '▶'}
+        </button>
+      )}
+    </span>
+  );
+});
+
+interface RowProps {
+  track: Track;
+  top: number;
+  num: number;
+  pass: boolean;
+  excluded: boolean;
+  isRef: boolean;
+  sim: number | undefined;
+  showMatch: boolean;
+  onContext: (e: React.MouseEvent, t: Track) => void;
+}
+
+const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, showMatch, onContext }: RowProps) {
+  const dim = !pass;
+  const cls = [s.grid, showMatch ? s.withMatch : '', s.row, isRef ? s.ref : '', dim ? s.dim : '', excluded ? s.excluded : '']
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <div className={cls} style={{ transform: `translateY(${top}px)` }} onContextMenu={(e) => onContext(e, t)}>
+      <span className={s.num}>{num}</span>
+      <CoverPlay track={t} />
+      <span className={s.titleCell}>
+        <span className={s.title}>{t.title}</span>
+        <span className={s.artist}> · {t.artists.join(', ')}</span>
+      </span>
+      <span className={s.mono}>{displayValue(t, 'tempo')}</span>
+      <span className={s.mono}>{displayValue(t, 'key')}</span>
+      {ATTRS.map((c) => (
+        <span key={c} className={s.attr}>
+          <span className={s.bar}>
+            {t.norm && <span className={s.fill} style={{ width: `${t.norm[c] * 100}%` }} />}
+          </span>
+          <span className={s.attrVal}>{displayValue(t, c)}</span>
+        </span>
+      ))}
+      {showMatch && <span className={s.match}>{isRef ? 'REF' : excluded || sim === undefined ? '—' : `${sim}%`}</span>}
+    </div>
+  );
+});
+
+const COLS: { key: SortKey; label: string }[] = [
+  { key: 'tempo', label: 'BPM' },
+  { key: 'key', label: 'Key' },
+  ...ATTRS.map((c) => ({ key: c as SortKey, label: ATTR_LABELS[c] })),
+];
+
+export default function TrackTable() {
+  const tracks = useStore((st) => st.tracks);
+  const sorted = useSortedTracks();
+  const sims = useSimilarityMap();
+  const { ids, count } = usePassing();
+  const excluded = useStore((st) => st.excluded);
+  const ref = useReferenceTrack();
+  const sortKey = useStore((st) => st.sortKey);
+  const setSort = useStore((st) => st.setSort);
+  const setReference = useStore((st) => st.setReference);
+  const toggleExcluded = useStore((st) => st.toggleExcluded);
+  const [menu, setMenu] = useState<{ x: number; y: number; track: Track } | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const indexOf = useMemo(() => {
+    const m = new Map<string, number>();
+    tracks.forEach((t, i) => {
+      if (!m.has(t.id)) m.set(t.id, i + 1);
+    });
+    return m;
+  }, [tracks]);
+
+  const virt = useVirtualizer({
+    count: sorted.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_H,
+    overscan: 8,
+  });
+
+  const onContext = useCallback((e: React.MouseEvent, t: Track) => {
+    e.preventDefault();
+    setMenu({ x: e.clientX, y: e.clientY, track: t });
+  }, []);
+
+  const showMatch = ref !== null;
+  const headCls = `${s.grid} ${showMatch ? s.withMatch : ''} ${s.head}`;
+  const sortCell = (key: SortKey, label: string, extra?: string) => (
+    <button
+      key={key}
+      className={`${s.hbtn} ${sortKey === key ? s.active : ''} ${extra ?? ''}`}
+      onClick={() => setSort(key)}
+    >
+      {label}
+      {sortKey === key && key !== 'index' ? ' ↓' : ''}
+    </button>
+  );
+
+  return (
+    <section className={s.table}>
+      <div className={s.refStrip}>
+        {ref && (
+          <>
+            {ref.albumArt ? <img className={s.refArt} src={ref.albumArt} alt="" /> : <span className={s.refArt} />}
+            <span className={s.refText}>
+              Reference <b>{ref.title}</b> · {ref.artists.join(', ')}
+            </span>
+          </>
+        )}
+        <span className={s.hint}>Right-click any track for options</span>
+      </div>
+      <div className={headCls} role="row">
+        {sortCell('index', '#')}
+        <span />
+        <span className={s.hlabel}>Title</span>
+        {COLS.map((c) => sortCell(c.key, c.label))}
+        {showMatch && sortCell('match', 'Match')}
+      </div>
+      <div ref={scrollRef} className={s.body}>
+        <div style={{ height: virt.getTotalSize(), position: 'relative' }}>
+          {virt.getVirtualItems().map((v) => {
+            const t = sorted[v.index];
+            return (
+              <div key={v.index} className={s.pos} style={{ height: ROW_H, transform: `translateY(${v.start}px)` }}>
+                <Row
+                  track={t}
+                  top={0}
+                  num={indexOf.get(t.id) ?? v.index + 1}
+                  pass={ids.has(t.id)}
+                  excluded={excluded.has(t.id)}
+                  isRef={ref?.id === t.id}
+                  sim={sims.get(t.id)}
+                  showMatch={showMatch}
+                  onContext={onContext}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className={s.foot}>
+        {sorted.length} tracks · {count} match
+      </div>
+      {menu && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          title={menu.track.title}
+          trackId={menu.track.id}
+          track={menu.track}
+          excluded={excluded.has(menu.track.id)}
+          onClose={() => setMenu(null)}
+          onReference={() => setReference(menu.track.id)}
+          onToggle={() => toggleExcluded(menu.track.id)}
+        />
+      )}
+    </section>
+  );
+}

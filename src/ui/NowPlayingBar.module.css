@@ -1,0 +1,138 @@
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 24px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+}
+.art {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: var(--ink-3);
+  object-fit: cover;
+  flex: none;
+}
+.text {
+  flex: 0 1 auto;
+  max-width: 40%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title {
+  font-weight: 600;
+}
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.artist {
+  color: var(--on-dark-muted);
+}
+.btn {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 11px;
+  cursor: pointer;
+}
+.time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--on-dark-muted);
+  flex: none;
+  min-width: 32px;
+  text-align: center;
+}
+.progress {
+  flex: 1;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+}
+.progress::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink-3);
+}
+.fill {
+  position: relative;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--paper);
+}
+.volume {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 10px;
+}
+.volLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--on-dark-muted);
+}
+.volRange {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 96px;
+  height: 12px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.volRange::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--paper) var(--vol), var(--ink-3) var(--vol));
+}
+.volRange::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--paper) var(--vol), var(--ink-3) var(--vol));
+}
+.volRange::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 0;
+}
+.volRange::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 0;
+}
+.volRange:focus-visible {
+  outline: 1px solid var(--accent-hi);
+  outline-offset: 4px;
+}

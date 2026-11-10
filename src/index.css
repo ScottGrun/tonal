@@ -1,0 +1,54 @@
+:root {
+  --paper: #efe9df;
+  --panel: #e6dfd2;
+  --hover: #e9e2d6;
+  --ink: #1f1c18;
+  --ink-2: #2c2823;
+  --ink-3: #36312b;
+  --line: #ddd5c7;
+  --line-row: #e0d8ca;
+  --line-strong: #cfc6b6;
+  --groove: #d9d1c3;
+  --muted: #6d665b;
+  --muted-2: #8f8677;
+  --on-dark-muted: #b3aa9b;
+  --on-dark-soft: #d9d1c3;
+  --accent-hi: oklch(0.72 0.15 50);
+  --accent: oklch(0.62 0.15 50);
+  --accent-text: oklch(0.55 0.15 50);
+  --accent-band: oklch(0.72 0.15 50 / 0.28);
+  --font-ui: 'Archivo', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+body {
+  min-width: 1100px;
+}
+
+body[data-player-bar] {
+  padding-bottom: 56px;
+  --player-pad: 56px;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* Centre content on wide screens; borders and backgrounds stay full-bleed. */
+:root { --page-max: 1440px; --gutter: max(28px, calc((100vw - var(--page-max)) / 2 + 28px)); }
+
