@@ -49,6 +49,7 @@ export default function Banner() {
               value={name}
               autoFocus
               aria-label="Playlist name"
+              onFocus={(e) => e.currentTarget.select()}
               onChange={(e) => setName(e.target.value)}
               onBlur={commit}
               onKeyDown={(e) => {
@@ -57,10 +58,17 @@ export default function Banner() {
             />
           ) : (
             <>
-              <h1 className={s.title}>{name}</h1>
-              <button className={s.rename} onClick={() => setEditing(true)}>
-                rename
-              </button>
+              <h1 className={s.title}>
+                <button
+                  type="button"
+                  className={s.titleButton}
+                  title="Click to rename"
+                  aria-label={`Rename playlist: ${name}`}
+                  onClick={() => setEditing(true)}
+                >
+                  {name}
+                </button>
+              </h1>
             </>
           )}
         </div>
