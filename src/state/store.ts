@@ -89,7 +89,7 @@ const initial = {
   savedSignature: null,
 };
 
-const LOAD_ART_CAP = 60;
+const LOAD_ART_CAP = 400; // enough to fill a full-screen loading wall; strings only, cheap
 let loadToken = 0;
 let gapAbort: AbortController | null = null;
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));

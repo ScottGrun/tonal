@@ -1,44 +1,73 @@
+import { useMemo, useState } from 'react';
 import { useStore } from '../state/store';
 import s from './Screens.module.css';
 
 const num = (n: number) => n.toLocaleString('en-US');
 
-const COLS = 5;
-const ROWS = 6;
-const SLOTS = COLS * ROWS;
-
 /** Album covers fading in as pages arrive. Only this component subscribes to the art list. */
+const TILE = 56;
+const GAP = 10;
+
+/** Deterministic shuffle so covers land scattered across the wall, always in the same slots. */
+function permutation(n: number): number[] {
+  const p = Array.from({ length: n }, (_, i) => i);
+  let seed = 7;
+  for (let i = n - 1; i > 0; i--) {
+    seed = (seed * 16807) % 2147483647;
+    const j = seed % (i + 1);
+    [p[i], p[j]] = [p[j], p[i]];
+  }
+  return p;
+}
+
+/** Wall size from the viewport, fixed for the life of the loading screen so nothing shifts. */
+function useWall() {
+  const [wall] = useState(() => {
+    const cols = Math.ceil(window.innerWidth / (TILE + GAP)) + 1;
+    const rows = Math.ceil(window.innerHeight / (TILE + GAP)) + 2;
+    return { cols, rows, order: permutation(cols * rows) };
+  });
+  return wall;
+}
+
+/**
+ * Full-screen wall of placeholder tiles behind the progress text. Each arriving cover takes the next slot
+ * of a fixed shuffled order and fades in there, so existing tiles never move or change (no layout shift).
+ * Only this component subscribes to the art list.
+ */
 function Waterfall() {
   const art = useStore((st) => st.loadArt);
-  const shown = art.slice(0, SLOTS);
-  const cols: { url: string | null; i: number }[][] = Array.from({ length: COLS }, () => []);
-  for (let i = 0; i < SLOTS; i++) {
-    const url = shown[i] ?? null;
-    // Empty slots only render as placeholders before the first page arrives.
-    if (url || shown.length === 0) cols[i % COLS].push({ url, i });
-  }
+  const { cols, rows, order } = useWall();
+  const slotArt = useMemo(() => {
+    const m = new Map<number, string>();
+    art.forEach((url, i) => {
+      if (i < order.length) m.set(order[i], url);
+    });
+    return m;
+  }, [art, order]);
   return (
     <div className={s.waterfall} aria-hidden="true">
-      {cols.map((col, c) => (
+      {Array.from({ length: cols }, (_, c) => (
         <div key={c} className={s.wfCol} style={{ ['--c' as string]: c, ['--o' as string]: c % 2 }}>
-          {col.map(({ url, i }) =>
-            url ? (
-              <img
-                key={url}
-                className={s.cover}
-                src={url}
-                alt=""
-                loading="eager"
-                decoding="async"
-                style={{ animationDelay: `${(i % 6) * 40}ms` }}
-                onError={(e) => {
-                  e.currentTarget.style.visibility = 'hidden';
-                }}
-              />
-            ) : (
-              <span key={`p${i}`} className={`${s.cover} ${s.placeholder}`} />
-            ),
-          )}
+          {Array.from({ length: rows }, (_, r) => {
+            const url = slotArt.get(c * rows + r);
+            return (
+              <span key={r} className={s.cover}>
+                {url && (
+                  <img
+                    src={url}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                    onLoad={(e) => e.currentTarget.classList.add(s.loaded)}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                )}
+              </span>
+            );
+          })}
         </div>
       ))}
     </div>

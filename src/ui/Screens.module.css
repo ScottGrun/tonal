@@ -103,80 +103,82 @@
   padding-top: 28px;
   padding-bottom: 28px;
 }
+/* Full-screen wall behind the loading text; fixed size, so arriving covers never shift layout. */
 .waterfall {
+  position: fixed;
+  inset: 60px 0 var(--player-pad, 0px) 0;
+  z-index: 0;
+  overflow: hidden;
   display: flex;
   gap: 10px;
-  margin-bottom: 14px;
+  justify-content: center;
+  pointer-events: none;
+  /* Faded edges all round, plus a soft clearing in the middle so the text stays readable. */
   -webkit-mask-image:
-    linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent),
-    linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
-  -webkit-mask-composite: source-in;
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+    radial-gradient(ellipse 340px 150px at center, transparent 30%, #000 100%);
+  -webkit-mask-composite: source-in, source-in;
   mask-image:
-    linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent),
-    linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+    radial-gradient(ellipse 340px 150px at center, transparent 30%, #000 100%);
   mask-composite: intersect;
 }
+.panelFill > :not(.waterfall) {
+  position: relative;
+  z-index: 1;
+}
 .wfCol {
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* Alternate columns sit half a tile lower and drift gently in opposite directions. */
-  margin-top: calc(var(--o) * 28px);
-  animation: drift 9s ease-in-out infinite alternate;
-  animation-delay: calc(var(--c) * -1.8s);
+  /* Alternate columns sit half a tile higher; slow, whole-pixel-friendly drift on the compositor. */
+  margin-top: calc(var(--o) * -33px - 33px);
+  will-change: transform;
+  animation: drift 14s ease-in-out infinite alternate;
+  animation-delay: calc(var(--c) * -2.3s);
 }
 .cover {
+  flex: none;
+  display: block;
   width: 56px;
   height: 56px;
   border-radius: 6px;
-  object-fit: cover;
+  overflow: hidden;
   background: var(--panel);
-  animation: coverIn 520ms ease-out both;
 }
-.placeholder {
+.cover img {
   display: block;
-  animation: pulse 1.6s ease-in-out infinite;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 600ms ease-out,
+    transform 600ms ease-out;
 }
-@keyframes coverIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.cover img.loaded {
+  opacity: 1;
+  transform: none;
 }
 @keyframes drift {
   from {
-    transform: translateY(6px);
+    transform: translate3d(0, 16px, 0);
   }
   to {
-    transform: translateY(-6px);
-  }
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.5;
+    transform: translate3d(0, -16px, 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .wfCol {
     animation: none;
   }
-  .cover {
-    animation: coverFade 400ms ease-out both;
-  }
-  .placeholder {
-    animation: none;
-  }
-  @keyframes coverFade {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  .cover img {
+    transform: none;
+    transition: opacity 400ms ease-out;
   }
 }
 .eyebrow {
