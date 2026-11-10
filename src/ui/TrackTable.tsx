@@ -41,7 +41,10 @@ const CoverPlay = memo(function CoverPlay({ track: t }: { track: Track }) {
           type="button"
           className={`${s.playBtn} ${mode === 'playing' ? s.isPlaying : mode === 'paused' ? s.isCurrent : ''}`}
           aria-label={mode === 'playing' ? `Pause ${t.title}` : `Play ${t.title}`}
-          onClick={() => void toggle(t)}
+          onClick={(e) => {
+            e.stopPropagation(); // the row also toggles on click
+            void toggle(t);
+          }}
         >
           {mode === 'playing' ? '❚❚' : '▶'}
         </button>
@@ -65,6 +68,7 @@ interface RowProps {
 const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, showMatch, onContext }: RowProps) {
   const dim = !pass;
   const mode = usePlayMode(t.id);
+  const toggle = usePlayer((p) => p.toggle);
   const current = mode === 'playing' || mode === 'paused';
   const cls = [
     s.grid,
@@ -78,7 +82,12 @@ const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, 
     .filter(Boolean)
     .join(' ');
   return (
-    <div className={cls} style={{ transform: `translateY(${top}px)` }} onContextMenu={(e) => onContext(e, t)}>
+    <div
+      className={cls}
+      style={{ transform: `translateY(${top}px)`, cursor: mode === 'off' ? undefined : 'pointer' }}
+      onClick={mode === 'off' ? undefined : () => void toggle(t)}
+      onContextMenu={(e) => onContext(e, t)}
+    >
       <span className={s.num}>
         {mode === 'playing' ? (
           <span className={s.eq} aria-label="Now playing">
