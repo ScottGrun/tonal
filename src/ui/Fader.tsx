@@ -14,7 +14,7 @@ const Ticks = memo(function Ticks({ tracks, channel, lo, hi }: { tracks: Track[]
 
   useEffect(() => {
     const dpr = window.devicePixelRatio || 1;
-    // Density heatmap: count tracks per pixel row, then shade each row on a log scale relative to the
+    // Density heatmap: count tracks per pixel row, then shade each row on a power curve relative to the
     // busiest row. A playlist with one track per row looks exactly like plain ticks; dense playlists
     // show where songs cluster instead of a solid black bar.
     const counts = new Uint32Array(H);
@@ -24,7 +24,9 @@ const Ticks = memo(function Ticks({ tracks, channel, lo, hi }: { tracks: Track[]
       const y = Math.round((1 - t.norm[channel]) * (H - 1));
       if (++counts[y] > max) max = counts[y];
     }
-    const denom = Math.log1p(max);
+    // Dense playlists get a darker peak so the heatmap has real contrast; sparse ones keep the spec tick colours.
+    const dense = max > 2;
+    const shade = (n: number) => (dense ? Math.max(0.12, Math.pow(n / max, 0.7)) : 1);
     const draw = (cv: HTMLCanvasElement | null, color: string) => {
       const ctx = cv?.getContext('2d');
       if (!cv || !ctx) return;
@@ -35,13 +37,13 @@ const Ticks = memo(function Ticks({ tracks, channel, lo, hi }: { tracks: Track[]
       ctx.fillStyle = color;
       for (let y = 0; y < H; y++) {
         if (!counts[y]) continue;
-        ctx.globalAlpha = max <= 1 ? 1 : Math.max(0.2, Math.log1p(counts[y]) / denom);
+        ctx.globalAlpha = shade(counts[y]);
         ctx.fillRect(14, y, 16, 1);
       }
     };
-    draw(dimRef.current, 'rgba(31,28,24,.14)');
-    // Composites over the dim layer to land on .36 total.
-    draw(brightRef.current, 'rgba(31,28,24,.256)');
+    // Sparse: .14 out of range, .36 in range (bright composites over dim). Dense peak: .3 out, .9 in.
+    draw(dimRef.current, dense ? 'rgba(31,28,24,.3)' : 'rgba(31,28,24,.14)');
+    draw(brightRef.current, dense ? 'rgba(31,28,24,.857)' : 'rgba(31,28,24,.256)');
   }, [tracks, channel]);
 
   return (
