@@ -67,9 +67,6 @@ export function Landing() {
           </div>
           <figure className={s.heroFig}>
             <FaderDemo />
-            <figcaption className={s.figcap}>
-              A made-up playlist of 60 songs. Only songs inside every orange range stay in.
-            </figcaption>
           </figure>
         </section>
 

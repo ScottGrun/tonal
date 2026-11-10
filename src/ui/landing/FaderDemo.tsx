@@ -15,12 +15,6 @@ function tickPath(c: number): string {
 const PATHS = DEMO_FADERS.map((_, c) => tickPath(c));
 const START = rangesAt(0);
 
-/** Snap a px offset to whole device pixels so edges do not shimmer. */
-const snap = (v: number) => {
-  const dpr = window.devicePixelRatio || 1;
-  return Math.round(v * dpr) / dpr;
-};
-
 /**
  * Decorative, live-feeling copy of the tune section: eight faders over a made-up playlist whose
  * ranges drift slowly. One rAF loop writes CSS variables and text directly; React renders once.
@@ -44,19 +38,25 @@ export function FaderDemo() {
     let last: number | null = null;
     let t = 0; // seconds of animation time; only advances while running
 
+    let countAt = 0;
+
     const frame = (now: number) => {
-      if (last !== null) t += Math.min(0.1, (now - last) / 1000);
+      // Position is a pure function of elapsed time; long gaps (hitches) are clamped so it never jumps.
+      if (last !== null) t += Math.min(0.25, (now - last) / 1000);
       last = now;
       const ranges = rangesAt(t);
       for (let i = 0; i < cards.length; i++) {
         const [lo, hi] = ranges[i];
-        cards[i].style.setProperty('--hy', `${snap((1 - hi) * H)}px`);
-        cards[i].style.setProperty('--ly', `${snap((1 - lo) * H)}px`);
+        cards[i].style.setProperty('--hy', `${(1 - hi) * H}px`);
+        cards[i].style.setProperty('--ly', `${(1 - lo) * H}px`);
         const text = demoLabel(DEMO_FADERS[i], lo, hi);
         if (text !== labels[i]) values[i].textContent = labels[i] = text;
       }
-      const n = String(countPassing(ranges));
-      if (n !== count) countEl.textContent = count = n;
+      if (now - countAt > 350) {
+        countAt = now;
+        const n = String(countPassing(ranges));
+        if (n !== count) countEl.textContent = count = n;
+      }
       raf = requestAnimationFrame(frame);
     };
 
@@ -102,7 +102,7 @@ export function FaderDemo() {
               key={f.label}
               className={s.card}
               data-fader
-              style={{ '--hy': `${snap((1 - hi) * H)}px`, '--ly': `${snap((1 - lo) * H)}px` } as CSSProperties}
+              style={{ '--hy': `${(1 - hi) * H}px`, '--ly': `${(1 - lo) * H}px` } as CSSProperties}
             >
               <div className={s.name}>{f.label}</div>
               <div className={s.value} data-value>

@@ -89,7 +89,7 @@
   border-radius: 2px;
   background: var(--groove);
 }
-/* --hy / --ly are device-pixel-snapped y offsets (px) of the max / min edges, written by the loop.
+/* --hy / --ly are fractional y offsets (px) of the max / min edges, written by the loop.
    The band is full height and revealed with clip-path (never scaled), handles only translate. */
 .band {
   position: absolute;

@@ -130,13 +130,6 @@
   margin: 0;
   min-width: 0;
 }
-.figcap {
-  margin-top: 12px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--muted);
-}
 
 /* Sections */
 .section {
