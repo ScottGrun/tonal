@@ -124,10 +124,10 @@
   z-index: 1;
 }
 .waterfall::before {
-  background: linear-gradient(to bottom, var(--paper), transparent 18%, transparent 82%, var(--paper));
+  background: linear-gradient(to bottom, var(--bg), transparent 18%, transparent 82%, var(--bg));
 }
 .waterfall::after {
-  background: linear-gradient(to right, var(--paper), transparent 10%, transparent 90%, var(--paper));
+  background: linear-gradient(to right, var(--bg), transparent 10%, transparent 90%, var(--bg));
 }
 .panelFill > :not(.waterfall) {
   position: relative;
