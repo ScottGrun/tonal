@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useStore } from '../state/store';
 import s from './Screens.module.css';
 
@@ -31,30 +31,54 @@ function useWall() {
 }
 
 /**
- * Full-screen wall of placeholder tiles behind the progress text. Each arriving cover takes the next slot
- * of a fixed shuffled order and fades in there, so existing tiles never move or change (no layout shift).
- * Only this component subscribes to the art list.
+ * Slot assignment that never moves a tile: each new unique cover takes an empty slot (in shuffled order),
+ * or, once the wall is full, replaces a slot that only holds a repeat. Remaining empty slots are then
+ * filled with repeats of covers we already have, so the wall is never patchy. Mutates `st` in place.
+ */
+function assignSlots(st: { slots: (string | null)[]; dup: boolean[]; placed: number }, art: string[], order: number[]) {
+  const { slots, dup } = st;
+  for (; st.placed < art.length; st.placed++) {
+    const url = art[st.placed];
+    const empty = order.find((k) => slots[k] === null);
+    const target = empty ?? order.find((k) => dup[k]);
+    if (target === undefined) break; // wall is full of unique covers
+    slots[target] = url;
+    dup[target] = false;
+  }
+  if (!art.length) return;
+  let n = 0;
+  for (const k of order) {
+    if (slots[k] === null) {
+      slots[k] = art[n++ % art.length];
+      dup[k] = true;
+    }
+  }
+}
+
+/**
+ * Full-screen wall of tiles behind the progress text. The wall size is fixed and tiles only ever change
+ * image in place (with a fade), so nothing shifts. Only this component subscribes to the art list.
  */
 function Waterfall() {
   const art = useStore((st) => st.loadArt);
   const { cols, rows, order } = useWall();
+  const state = useRef<{ slots: (string | null)[]; dup: boolean[]; placed: number } | null>(null);
   const slotArt = useMemo(() => {
-    const m = new Map<number, string>();
-    art.forEach((url, i) => {
-      if (i < order.length) m.set(order[i], url);
-    });
-    return m;
+    if (!state.current) state.current = { slots: Array(order.length).fill(null), dup: Array(order.length).fill(false), placed: 0 };
+    assignSlots(state.current, art, order);
+    return [...state.current.slots];
   }, [art, order]);
   return (
     <div className={s.waterfall} aria-hidden="true">
       {Array.from({ length: cols }, (_, c) => (
         <div key={c} className={s.wfCol} style={{ ['--c' as string]: c, ['--o' as string]: c % 2 }}>
           {Array.from({ length: rows }, (_, r) => {
-            const url = slotArt.get(c * rows + r);
+            const url = slotArt[c * rows + r];
             return (
               <span key={r} className={s.cover}>
                 {url && (
                   <img
+                    key={url}
                     src={url}
                     alt=""
                     loading="eager"
@@ -124,16 +148,18 @@ export function LoadStatusPanel() {
   return (
     <div className={`${s.panel} ${s.panelFill}`} role="status" aria-live="polite">
       {loadStatus === 'loading' && <Waterfall />}
-      <div className={s.eyebrow}>Please wait</div>
-      <div className={s.status}>{label}</div>
-      <div className={s.progress}>
-        <div className={s.progressFill} style={{ width: `${pct}%` }} />
+      <div className={s.loadText}>
+        <div className={s.eyebrow}>Please wait</div>
+        <div className={s.status}>{label}</div>
+        <div className={s.progress}>
+          <div className={s.progressFill} style={{ width: `${pct}%` }} />
+        </div>
+        {loadStatus === 'loading' && progress?.phase === 'analysis' && (
+          <button className={s.btn} onClick={() => useStore.getState().skipGapFill()}>
+            Skip the rest
+          </button>
+        )}
       </div>
-      {loadStatus === 'loading' && progress?.phase === 'analysis' && (
-        <button className={s.btn} onClick={() => useStore.getState().skipGapFill()}>
-          Skip the rest
-        </button>
-      )}
     </div>
   );
 }

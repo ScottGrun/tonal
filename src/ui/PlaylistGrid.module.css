@@ -18,25 +18,35 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Solid panel bar in the same family as the fader cards and banner: full width, weighty type, no hairline border. */
 .search {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  max-width: 420px;
   box-sizing: border-box;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--paper);
+  height: 68px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--panel);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   outline: none;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow 120ms ease-out;
 }
 .search::placeholder {
-  color: var(--muted);
+  color: var(--muted-2);
+  font-weight: 500;
 }
 .search:focus-visible {
-  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
 }
 .grid {
   display: grid;

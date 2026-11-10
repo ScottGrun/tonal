@@ -113,21 +113,39 @@
   gap: 10px;
   justify-content: center;
   pointer-events: none;
-  /* Faded edges all round, plus a soft clearing in the middle so the text stays readable. */
+  /* Faded edges all round. */
   -webkit-mask-image:
     linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
-    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
-    radial-gradient(ellipse 340px 150px at center, transparent 30%, #000 100%);
-  -webkit-mask-composite: source-in, source-in;
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
   mask-image:
     linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
-    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
-    radial-gradient(ellipse 340px 150px at center, transparent 30%, #000 100%);
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
   mask-composite: intersect;
 }
 .panelFill > :not(.waterfall) {
   position: relative;
   z-index: 1;
+}
+/* Progress text sits on a soft paper-coloured ellipse that fades out into the art wall. */
+.loadText {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.loadText::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 760px;
+  height: 340px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--paper) 0%, var(--paper) 55%, rgb(239 233 223 / 0.85) 70%, transparent 100%);
+  pointer-events: none;
 }
 .wfCol {
   flex: none;
@@ -191,6 +209,8 @@
 .status {
   font-size: 20px;
   font-weight: 700;
+  /* Fixed-width digits so the centred line does not wobble as counts tick up. */
+  font-variant-numeric: tabular-nums;
 }
 .progress {
   width: 280px;
