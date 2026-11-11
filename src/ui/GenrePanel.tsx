@@ -97,8 +97,8 @@ const RecipeItem = memo(function RecipeItem({
     <div className={s.item} data-kind={kind}>
       <span className={s.itemName} title={name}>{name}</span>
       <span className={s.itemCount}>{count} trk</span>
-      <button type="button" className={s.move} aria-label={`Move ${name} to ${to}`} onClick={() => moveGenre(name, to)}>
-        {kind === 'keep' ? '↓ DROP' : '↑ KEEP'}
+      <button type="button" className={s.move} data-kind={kind} aria-label={`${name} is ${kind === 'keep' ? 'kept' : 'dropped'}. Activate to ${to} it instead.`} title={kind === 'keep' ? 'Click to drop instead' : 'Click to keep instead'} onClick={() => moveGenre(name, to)}>
+        {kind === 'keep' ? 'KEPT' : 'DROPPED'}
       </button>
       <button type="button" className={s.remove} aria-label={`Remove ${name}`} onClick={() => removeGenre(name)}>
         ×
@@ -144,7 +144,7 @@ function Recipe({ counts }: { counts: Map<string, number> }) {
           {filter.drop.map((g) => (
             <RecipeItem key={g} name={g} count={counts.get(g) ?? 0} kind="drop" />
           ))}
-          {filter.drop.length === 0 && <div className={s.empty} data-kind="drop">nothing dropped · use ↓ DROP</div>}
+          {filter.drop.length === 0 && <div className={s.empty} data-kind="drop">nothing dropped · click KEPT on a genre</div>}
         </div>
       </div>
       <div className={s.foot}>

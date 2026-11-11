@@ -414,6 +414,12 @@
   padding: 0 2px;
 }
 .remove:hover,
+.move[data-kind='keep'] {
+  color: var(--g-amber);
+}
+.move[data-kind='drop'] {
+  color: var(--g-red);
+}
 .move:hover {
   color: #e8e2d6;
 }
