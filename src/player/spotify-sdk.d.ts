@@ -18,7 +18,7 @@ declare namespace Spotify {
     paused: boolean;
     position: number;
     duration: number;
-    track_window: { current_track: Track };
+    track_window: { current_track: Track; previous_tracks: Track[] };
   }
   interface WebPlaybackInstance {
     device_id: string;

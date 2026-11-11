@@ -1,109 +1,165 @@
-.card {
-  background: var(--panel);
-  border-radius: 10px;
-  padding: 14px 8px 12px;
+/* Physical-object look. Light theme matches the handoff; dark theme is a smoked version of the same strip. */
+.strip {
+  --f-strip-a: #f3eee5;
+  --f-strip-b: #e3dccf;
+  --f-hi: #fff; /* 1px highlight edges */
+  --f-strip-shadow: rgba(60, 40, 20, 0.2);
+  --f-name: #4a443c;
+  --f-word: #6d665b;
+  --f-slot: #3a342c;
+  --f-tick: #1f1c18; /* read by the tick canvas */
+  --f-cap-a: #3a3631;
+  --f-cap-b: #1f1c18;
+  --f-cap-c: #2c2925;
+  --f-cap-shadow: rgba(40, 25, 10, 0.45);
+  --f-index: #efe9df;
+  background: linear-gradient(180deg, var(--f-strip-a), var(--f-strip-b));
+  border-radius: 8px;
+  padding: 12px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
+  box-shadow:
+    inset 0 1px 0 var(--f-hi),
+    0 1px 2px var(--f-strip-shadow);
 }
 .name {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--f-name);
 }
-.value {
+.glass {
+  width: 100%;
+  max-width: 120px;
+  background: linear-gradient(180deg, #1a1512, #0d0a08);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.9),
+    0 1px 0 var(--f-hi);
+  border-radius: 4px;
+  padding: 7px 4px;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.readout {
+  font-family: var(--font-mono);
+  font-size: 14px;
   font-weight: 700;
-  font-size: 19px;
+  color: oklch(0.8 0.16 62);
+  text-shadow: 0 0 6px oklch(0.72 0.18 55 / 0.8);
   white-space: nowrap;
 }
-.unit {
+.word {
   font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--muted);
-  margin-top: -4px;
+  font-size: 9px;
+  color: var(--f-word);
+  white-space: nowrap;
 }
-.area {
+
+/* --ts scales the 96x240 track down on narrow screens; trackBox reserves the scaled size. */
+.trackBox {
+  --ts: 1;
+  width: calc(96px * var(--ts));
+  height: calc(240px * var(--ts));
+  margin: 4px 0;
+  flex: none;
+}
+.track {
   position: relative;
-  width: 44px;
-  height: 170px;
-  margin: 9px 0;
+  width: 96px;
+  height: 240px;
+  transform: scale(var(--ts));
+  transform-origin: 0 0;
   cursor: ns-resize;
   touch-action: none;
   user-select: none;
 }
-.groove {
+.scaleTick {
   position: absolute;
-  left: 20px;
-  top: 0;
-  width: 4px;
-  height: 100%;
-  border-radius: 2px;
-  background: var(--groove);
+  height: 1px;
+  background: var(--f-word);
 }
-.band {
+.scaleLabel {
   position: absolute;
-  left: 8px;
-  width: 28px;
-  background: var(--accent-band);
-  border-left: 1px solid var(--accent-band-edge);
-  border-right: 1px solid var(--accent-band-edge);
+  left: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--f-word);
+  transform: translateY(-50%);
 }
 .canvas {
   position: absolute;
   left: 0;
   top: 0;
-  width: 44px;
-  height: 170px;
+  width: 96px;
+  height: 240px;
   pointer-events: none;
 }
-.handle {
+.slot {
   position: absolute;
-  left: 0;
-  width: 44px;
-  height: 18px;
-  background: var(--handle-bg);
-  color: var(--handle-text);
-  font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.08em;
+  left: 42px;
+  top: -6px;
+  bottom: -6px;
+  width: 10px;
+  border-radius: 5px;
+  background: var(--f-slot);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.7),
+    0 1px 0 var(--f-hi);
+}
+.band {
+  position: absolute;
+  left: 45px;
+  width: 4px;
+  border-radius: 2px;
+  background: oklch(0.68 0.16 50);
+}
+.cap {
+  position: absolute;
+  left: 23px;
+  width: 48px;
+  height: 24px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--f-cap-a), var(--f-cap-b) 45%, var(--f-cap-c));
+  box-shadow:
+    0 3px 5px var(--f-cap-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
   outline: none;
 }
-.handle:focus-visible {
-  box-shadow: 0 0 0 2px var(--accent);
+.cap:focus-visible {
+  outline: 2px solid oklch(0.68 0.16 50);
+  outline-offset: 2px;
 }
-.max {
-  border-radius: 4px 4px 1px 1px;
-}
-.min {
-  border-radius: 1px 1px 4px 4px;
-}
-.foot {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  color: var(--muted-2);
-  white-space: nowrap;
+.index {
+  width: 30px;
+  height: 2px;
+  background: var(--f-index);
 }
 
-/* Touch: the whole .area already takes the pointer (nearest handle jumps to the finger, touch-action: none,
-   pointer capture), so only the hit area needs to grow: 12px of invisible slop on every side, which makes it
-   68px wide and 194px tall, and each 18px handle effectively a 44px+ target. Visuals are unchanged. */
-.area::before {
-  content: '';
-  position: absolute;
-  inset: -12px;
-  display: none;
+:global([data-theme='dark']) .strip {
+  --f-strip-a: #2a2621;
+  --f-strip-b: #201d19;
+  --f-hi: rgba(255, 255, 255, 0.06);
+  --f-strip-shadow: rgba(0, 0, 0, 0.5);
+  --f-name: #c9c0b2;
+  --f-word: #8f8678;
+  --f-slot: #0f0d0b;
+  --f-tick: #efe9df;
+  --f-cap-a: #5a554d;
+  --f-cap-b: #3a3631;
+  --f-cap-c: #46423b;
+  --f-cap-shadow: rgba(0, 0, 0, 0.6);
+  --f-index: #efe9df;
 }
-@media (pointer: coarse) {
-  .area::before {
-    display: block;
-  }
-  .handle {
-    font-size: 9px;
+
+@media (max-width: 900px) {
+  .trackBox {
+    --ts: 0.8;
   }
 }

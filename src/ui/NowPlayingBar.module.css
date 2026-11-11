@@ -22,12 +22,49 @@
   flex: none;
 }
 .text {
+  /* Hugs the title up to a cap; longer text scrolls inside it. The controls take the rest, starting
+     24px after the text (bar gap 14 + 10) to mirror the bar's 24px right padding. */
   flex: 0 1 auto;
-  max-width: 40%;
+  max-width: 320px;
   min-width: 0;
+  margin-right: 10px;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.marquee {
+  display: inline-block;
+}
+.scrolling {
+  /* Fade the clipped right edge; the scroll distance includes the fade so the end is fully visible. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent 100%);
+}
+.scrolling .marquee {
+  animation: marquee var(--dur) ease-in-out infinite;
+}
+.scrolling:hover .marquee {
+  animation-play-state: paused;
+}
+/* Hold at the start, glide to the end, hold, glide back. */
+@keyframes marquee {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  50%,
+  65% {
+    transform: translateX(var(--dist));
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrolling .marquee {
+    animation: none;
+  }
+  .scrolling {
+    text-overflow: ellipsis;
+  }
 }
 .title {
   font-weight: 600;
@@ -52,6 +89,13 @@
   color: var(--chip-text);
   font-size: 11px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 .time {
   font-family: var(--font-mono);
@@ -62,7 +106,9 @@
   text-align: center;
 }
 .progress {
-  flex: 1;
+  /* Takes every pixel the fixed text slot and controls leave over. */
+  flex: 1 1 0;
+  min-width: 0;
   height: 12px;
   display: flex;
   align-items: center;
@@ -144,7 +190,8 @@
     padding: 0 16px;
   }
   .text {
-    max-width: 30%;
+    max-width: 200px;
+    margin-right: 6px;
   }
   .volume {
     margin-left: 4px;

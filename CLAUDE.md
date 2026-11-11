@@ -50,7 +50,7 @@ partitionByPassing(sorted: Track[], passing: Set<string>): Track[] // passing fi
 - Audio features come from ReccoBeats (`GET https://api.reccobeats.com/v1/audio-features?ids=<spotify ids>`, max 40 ids, no key, CORS open so no proxy; results matched to Spotify ids via `href`). Spotify `/audio-features` is unavailable to this app; `spotifyProvider.ts` is kept but unused. Cache namespace `tonal:af:v2`.
 - Whole playlist and all features are loaded before the table is shown (progress UI), so sort and fader ticks are accurate. Table is virtualised.
 - No reference track set: Match column hidden.
-- Playback: Spotify Web Playback SDK (full tracks, Premium only), script lazy-loaded on first play. Scopes: playlist read/modify plus `streaming user-read-email user-read-private user-modify-playback-state`; granted scope is stored with the tokens, and sessions lacking playback scopes are asked to sign in again. Tracks start via `PUT /me/player/play?device_id=`. A track ending just stops.
+- Playback: Spotify Web Playback SDK (full tracks, Premium only), script lazy-loaded on first play. Scopes: playlist read/modify plus `streaming user-read-email user-read-private user-modify-playback-state`; granted scope is stored with the tokens, and sessions lacking playback scopes are asked to sign in again. Tracks start via `PUT /me/player/play?device_id=`. The queue is the table as shown (sorted, search-filtered), supplied to the player via `setQueueProvider` (player/ never imports state/). Previous/Next buttons in the now-playing bar (Previous restarts the track if >3s in); a track ending naturally autoplays the next in the queue (once per end), stopping at the last. If the current track isn't in the queue, Next starts the first queue track. The table search box (`searchQuery` in the store) is a view filter only; it does not affect faders or saving.
 - Env: `VITE_SPOTIFY_CLIENT_ID`. Redirect URI is `${location.origin}/callback`; dev server runs on `http://127.0.0.1:5173` (Spotify rejects `localhost`).
 - Deploy target: Cloudflare Pages (static).
 
@@ -58,4 +58,5 @@ partitionByPassing(sorted: Track[], passing: Set<string>): Track[] // passing fi
 - Proxy: only Deezer's API lacks CORS. `GET /api/deezer/isrc/<ISRC>` and `GET /api/deezer/search?q=&limit=`, strict allowlist; logic in `functions/_lib/deezerProxy.ts`, served by `functions/api/deezer/[[path]].ts` (Cloudflare Pages) and a Vite dev plugin. Preview MP3s (dzcdn.net, ACAO *) and ReccoBeats analysis are called directly from the browser.
 
 ## Commands
-`npm run dev` · `npm run build` (typecheck + build) · `npx vitest run`
+`npm run dev` · `npm run build` (typecheck + build) · `npx vitest run` · `npm run deploy` (build + `wrangler pages deploy` to Cloudflare Pages project `tonal`, production branch `main`; uploads `functions/` too; needs `wrangler login` once and `.env` for `VITE_SPOTIFY_CLIENT_ID`)
+· dev mock UI (no auth/network): `/dev/mock?n=300&player=1`

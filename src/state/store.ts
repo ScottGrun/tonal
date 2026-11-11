@@ -4,7 +4,7 @@ import { createPlaylist, getAllPlaylists, getAllPlaylistTracks, getMe } from '..
 import { getFeatures } from '../features';
 import { usePlayer } from '../player/store';
 import {
-  attachFeatures, DEFAULT_SCALE, extents, partitionByPassing, passes, rangesFromSimilar, scaleFor, similarityMap, sortTracks,
+  attachFeatures, DEFAULT_SCALE, extents, partitionByPassing, passes, filterBySearch, rangesFromSimilar, scaleFor, similarityMap, sortTracks,
 } from '../domain';
 import type { Channel, LoadProgress, PlaylistSummary, Range, Ranges, Scale, SortKey, Track } from '../domain';
 
@@ -61,6 +61,9 @@ export interface TonalState {
   resetRanges: () => void;
   setReference: (trackId: string | null) => void;
   setSort: (key: SortKey) => void;
+  /** View filter on the table only; never affects faders or what gets saved. */
+  searchQuery: string;
+  setSearch: (q: string) => void;
   toggleExcluded: (trackId: string) => void;
   setNewPlaylistName: (name: string) => void;
   save: () => Promise<void>;
@@ -82,6 +85,7 @@ const initial = {
   playlistExtents: null,
   referenceTrackId: null,
   sortKey: 'index' as SortKey,
+  searchQuery: '',
   excluded: new Set<string>(),
   newPlaylistName: '',
   saveStatus: 'idle' as const,
@@ -131,6 +135,7 @@ export const useStore = create<TonalState>()((set, get) => ({
       referenceTrackId: null,
       excluded: new Set(),
       sortKey: 'index',
+      searchQuery: '',
       newPlaylistName: source ? `${source.name} (tuned)` : '',
       saveStatus: 'idle',
       savedPlaylistUrl: null,
@@ -199,9 +204,17 @@ export const useStore = create<TonalState>()((set, get) => ({
     set({ ranges: { ...ranges, [channel]: { lo: Math.min(lo, hi), hi: Math.max(lo, hi) } } });
   },
 
+  setSearch(searchQuery) {
+    set({ searchQuery });
+  },
+
   resetRanges() {
     const { playlistExtents } = get();
-    if (playlistExtents) set({ ranges: playlistExtents });
+    set((s) => ({
+      ...(playlistExtents ? { ranges: playlistExtents } : {}),
+      referenceTrackId: null,
+      sortKey: s.sortKey === 'match' ? 'index' : s.sortKey,
+    }));
   },
 
   setReference(trackId) {
@@ -307,6 +320,8 @@ const getMatching = (
   return getSorted(tracks, sortKey, refId, passing).slice(0, passing.count);
 };
 
+const getFiltered = memo((tracks: Track[], q: string): Track[] => filterBySearch(tracks, q));
+
 const getMatchingMemo = memo(getMatching);
 
 /** Reference track object, or null. */
@@ -334,3 +349,15 @@ export const useMatchingTracks = (): Track[] =>
     useStore((s) => s.tracks), useStore((s) => s.sortKey), useStore((s) => s.referenceTrackId),
     useStore((s) => s.ranges), useStore((s) => s.excluded),
   );
+
+/** Rows as shown in the table (sorted, search-filtered). Non-hook form for the player queue. */
+export const getVisibleTracks = (): Track[] => {
+  const s = useStore.getState();
+  return getFiltered(getSorted(s.tracks, s.sortKey, s.referenceTrackId, getPassing(s.tracks, s.ranges, s.excluded)), s.searchQuery);
+};
+
+/** Sorted tracks with the search filter applied (table rows). */
+export const useVisibleTracks = (): Track[] => {
+  const sorted = useSortedTracks();
+  return getFiltered(sorted, useStore((s) => s.searchQuery));
+};

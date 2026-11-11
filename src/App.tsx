@@ -6,12 +6,23 @@ import MainScreen from './ui/MainScreen';
 import NowPlayingBar from './ui/NowPlayingBar';
 import { PageMessage } from './ui/Screens';
 
+const MockPage = import.meta.env.DEV ? lazy(() => import('./dev/MockPage')) : null;
 const ProfilePage = lazy(() => import('./ui/profile/ProfilePage'));
 
 export default function App() {
   return (
     <>
     <Routes>
+      {MockPage && (
+        <Route
+          path="/dev/mock"
+          element={
+            <Suspense fallback={null}>
+              <MockPage />
+            </Suspense>
+          }
+        />
+      )}
       <Route path="/callback" element={<CallbackPage />} />
       <Route
         path="/track/:trackId"

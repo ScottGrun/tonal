@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { displayValue, type Channel, type SortKey, type Track } from '../domain';
 import { usePlayer } from '../player/store';
-import { usePassing, useReferenceTrack, useSimilarityMap, useSortedTracks, useStore } from '../state/store';
+import { usePassing, useReferenceTrack, useSimilarityMap, useStore, useVisibleTracks } from '../state/store';
 import ContextMenu from './ContextMenu';
 import { useLongPress } from './useLongPress';
 import s from './TrackTable.module.css';
@@ -143,7 +143,10 @@ const COLS: { key: SortKey; label: string }[] = [
 
 export default function TrackTable() {
   const tracks = useStore((st) => st.tracks);
-  const sorted = useSortedTracks();
+  const sorted = useVisibleTracks();
+  const searchQuery = useStore((st) => st.searchQuery);
+  const setSearch = useStore((st) => st.setSearch);
+  const lastRef = useRef<Track | null>(null);
   const sims = useSimilarityMap();
   const { ids, count } = usePassing();
   const excluded = useStore((st) => st.excluded);
@@ -171,6 +174,8 @@ export default function TrackTable() {
 
   const onContext = useCallback((x: number, y: number, t: Track) => setMenu({ x, y, track: t }), []);
 
+  if (ref) lastRef.current = ref;
+  const shownRef = ref ?? lastRef.current; // kept while the label fades out
   const showMatch = ref !== null;
   const headCls = `${s.grid} ${showMatch ? s.withMatch : ''} ${s.head}`;
   const sortCell = (key: SortKey, label: string, extra?: string) => (
@@ -188,14 +193,42 @@ export default function TrackTable() {
   return (
     <section className={s.table}>
       <div className={s.refStrip}>
-        {ref && (
-          <>
-            {ref.albumArt ? <img className={s.refArt} src={ref.albumArt} alt="" /> : <span className={s.refArt} />}
-            <span className={s.refText}>
-              Reference <b>{ref.title}</b> · {ref.artists.join(', ')}
-            </span>
-          </>
-        )}
+        <div className={`${s.refInfo} ${ref ? s.refShown : ''}`} aria-hidden={!ref}>
+          {shownRef && (
+            <>
+              {shownRef.albumArt ? (
+                <img className={s.refArt} src={shownRef.albumArt} alt="" />
+              ) : (
+                <span className={s.refArt} />
+              )}
+              <span className={s.refText}>
+                Reference <b>{shownRef.title}</b> · {shownRef.artists.join(', ')}
+              </span>
+            </>
+          )}
+        </div>
+        <div className={s.search}>
+          <input
+            className={s.searchInput}
+            type="text"
+            value={searchQuery}
+            placeholder="Search tracks"
+            aria-label="Search tracks"
+            spellCheck={false}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && searchQuery) {
+                e.preventDefault();
+                setSearch('');
+              }
+            }}
+          />
+          {searchQuery && (
+            <button type="button" className={s.searchClear} aria-label="Clear search" onClick={() => setSearch('')}>
+              ×
+            </button>
+          )}
+        </div>
         <span className={s.hint}>
           <span className={s.hintMouse}>Right-click any track for options</span>
           <span className={s.hintTouch}>Long-press any track for options</span>

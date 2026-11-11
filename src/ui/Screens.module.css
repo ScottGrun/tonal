@@ -97,7 +97,7 @@
   position: relative;
   z-index: 1;
 }
-/* Progress text sits on a soft paper-coloured ellipse that fades out into the art wall. */
+/* Progress text sits on a soft paper-coloured squircle that fades out into the art wall. */
 .loadText {
   position: relative;
   display: flex;
@@ -109,12 +109,10 @@
   content: '';
   position: absolute;
   z-index: -1;
-  left: 50%;
-  top: 50%;
-  width: 760px;
-  height: 340px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, var(--bg) 0%, var(--bg) 55%, color-mix(in srgb, var(--bg) 85%, transparent) 70%, transparent 100%);
+  inset: -36px -64px;
+  border-radius: 48px;
+  background: var(--bg);
+  filter: blur(18px);
   pointer-events: none;
 }
 .wfCol {
@@ -122,11 +120,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* Alternate columns sit half a tile higher; slow, whole-pixel-friendly drift on the compositor. */
-  margin-top: calc(var(--o) * -33px - 33px);
+  /* Tiles are rendered twice; sliding down by one copy height (--h) loops seamlessly. */
   will-change: transform;
-  animation: drift 14s ease-in-out infinite alternate;
-  animation-delay: calc(var(--c) * -2.3s);
+  animation: fall var(--dur) linear infinite;
+  animation-delay: calc(var(--c) * -7.3s);
 }
 .cover {
   flex: none;
@@ -152,12 +149,12 @@
   opacity: 1;
   transform: none;
 }
-@keyframes drift {
+@keyframes fall {
   from {
-    transform: translate3d(0, 16px, 0);
+    transform: translate3d(0, calc(-1 * var(--h)), 0);
   }
   to {
-    transform: translate3d(0, -16px, 0);
+    transform: translate3d(0, 0, 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -167,13 +164,6 @@
   .cover img {
     transform: none;
     transition: opacity 400ms ease-out;
-  }
-}
-/* Firefox snaps slow transformed layers to whole pixels, which makes the drift step; keep it static there. */
-@supports (-moz-appearance: none) {
-  .wfCol {
-    animation: none;
-    will-change: auto;
   }
 }
 .eyebrow {

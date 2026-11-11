@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#d9d1c3}a{color:#1f1c18}a:hover{color:oklch(0.55 0.15 50)}</style></helmet>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:safe center;padding:40px;box-sizing:border-box;overflow-x:auto">
+<div style="width:1224px;min-width:1224px;flex:none;background:linear-gradient(90deg,#5a3a24,#7a5034 1.6%,#5a3a24 2%,transparent 2%,transparent 98%,#5a3a24 98%,#7a5034 98.4%,#5a3a24),#efe9df;color:#1f1c18;font-family:'Archivo',sans-serif;border-radius:10px;padding:24px 54px;box-sizing:border-box;box-shadow:0 18px 40px rgba(60,40,20,.25);display:flex;flex-direction:column;gap:12px">
+  <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px">
+    <sc-for list="{{ faders }}" as="f" hint-placeholder-count="8">
+      <div style="background:linear-gradient(180deg,#f3eee5,#e3dccf);border-radius:8px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(60,40,20,.2)">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#4a443c">{{ f.name }}</span>
+        <div style="width:100%;max-width:120px;background:linear-gradient(180deg,#1a1512,#0d0a08);box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 #fff;border-radius:4px;padding:7px 4px;display:flex;justify-content:center;box-sizing:border-box"><span style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:oklch(0.8 0.16 62);text-shadow:0 0 6px oklch(0.72 0.18 55 / .8);white-space:nowrap">{{ f.val }}</span></div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#6d665b;white-space:nowrap">{{ f.hiW }}</span>
+        <div onPointerDown="{{ f.down }}" style="position:relative;width:96px;height:240px;margin:4px 0;cursor:ns-resize;touch-action:none">
+          <sc-for list="{{ scale }}" as="s" hint-placeholder-count="11"><div style="position:absolute;right:62px;height:1px;background:#6d665b;width:{{ s.w }};top:{{ s.top }}"></div><span style="position:absolute;left:2px;font-family:'JetBrains Mono',monospace;font-size:8px;color:#6d665b;transform:translateY(-50%);top:{{ s.top }}">{{ s.lbl }}</span></sc-for>
+          <sc-for list="{{ f.ticks }}" as="t" hint-placeholder-count="16"><div style="position:absolute;left:62px;width:8px;height:1px;background:#1f1c18;opacity:{{ t.op }};top:{{ t.top }}"></div></sc-for>
+          <div style="position:absolute;left:42px;top:-6px;bottom:-6px;width:10px;border-radius:5px;background:#3a342c;box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 1px 0 #fff"></div>
+          <div style="position:absolute;left:45px;width:4px;border-radius:2px;background:oklch(0.68 0.16 50);top:{{ f.bandTop }};height:{{ f.bandH }}"></div>
+          <div style="position:absolute;left:23px;width:48px;height:24px;border-radius:4px;background:linear-gradient(180deg,#3a3631,#1f1c18 45%,#2c2925);box-shadow:0 3px 5px rgba(40,25,10,.45),inset 0 1px 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;top:{{ f.hiCap }}"><div style="width:30px;height:2px;background:#efe9df"></div></div>
+          <div style="position:absolute;left:23px;width:48px;height:24px;border-radius:4px;background:linear-gradient(180deg,#3a3631,#1f1c18 45%,#2c2925);box-shadow:0 3px 5px rgba(40,25,10,.45),inset 0 1px 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;top:{{ f.loCap }}"><div style="width:30px;height:2px;background:#efe9df"></div></div>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#6d665b;white-space:nowrap">{{ f.loW }}</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const R = n => Math.round(n);
+const CH = [
+  { k: 'tempo', name: 'TEMPO', lo: 'Slow', hi: 'Fast', fmt: v => R(60 + v * 120), vs: [.38,.52,.27,.44,.6,.33,.48,.21,.55,.4,.3,.66,.45,.24,.5,.36] },
+  { k: 'key', name: 'KEY', lo: 'A♭m', hi: 'D♭m', fmt: v => Math.min(12, Math.max(1, R(v * 12))), vs: [.08,.25,.33,.5,.58,.75,.83,.17,.42,.67,.92,1,.25,.5,.75,.33] },
+  { k: 'energy', name: 'ENERGY', lo: 'Calm', hi: 'Intense', fmt: v => R(v * 100), vs: [.72,.65,.41,.88,.55,.3,.79,.62,.48,.22,.7,.84,.58,.35,.67,.51] },
+  { k: 'dance', name: 'DANCE', lo: 'Loose', hi: 'Danceable', fmt: v => R(v * 100), vs: [.61,.74,.38,.69,.52,.44,.81,.57,.63,.29,.66,.77,.5,.4,.72,.55] },
+  { k: 'mood', name: 'MOOD', lo: 'Dark', hi: 'Bright', fmt: v => R(v * 100), vs: [.32,.45,.21,.58,.4,.18,.63,.37,.5,.15,.42,.7,.34,.26,.55,.39] },
+  { k: 'acoustic', name: 'ACOUSTIC', lo: 'Electronic', hi: 'Acoustic', fmt: v => R(v * 100), vs: [.08,.12,.46,.04,.2,.61,.06,.15,.28,.72,.1,.03,.33,.55,.09,.24] },
+  { k: 'loud', name: 'LOUDNESS', lo: 'Quiet', hi: 'Loud', fmt: v => R(v * 20 - 20), vs: [.7,.74,.51,.38,.79,.63,.6,.81,.67,.29,.68,.71,.75,.16,.71,.55] },
+  { k: 'instr', name: 'INSTR.', lo: 'Vocal', hi: 'Instrumental', fmt: v => R(v * 100), vs: [.08,.02,.31,.05,.12,.44,.03,.62,.18,.71,.22,.01,.35,.58,.09,.27] }
+];
+const pct = v => R(Math.max(0, Math.min(1, v)) * 1000) / 10 + '%';
+const neg = x => String(x).replace('-', '−');
+const rng = (a, b) => (String(a)[0] === '-' || String(b)[0] === '-') ? `${neg(a)} to ${neg(b)}` : `${a}–${b}`;
+const FULL = Object.fromEntries(CH.map(c => [c.k, { lo: Math.min(...c.vs), hi: Math.max(...c.vs) }]));
+const GRAB = 12;
+class Component extends DCLogic {
+  state = { rg: FULL };
+  down(k) {
+    return e => {
+      if (e.button === 2) return;
+      e.preventDefault();
+      const el = e.currentTarget, H = el.getBoundingClientRect().height;
+      const val = ev => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(1, 1 - (ev.clientY - r.top) / r.height)); };
+      const cur = this.state.rg[k], v0 = val(e);
+      const dHi = Math.abs(v0 - cur.hi) * H, dLo = Math.abs(v0 - cur.lo) * H;
+      let which = dHi < dLo ? 'hi' : 'lo';
+      if (dHi > GRAB && dLo > GRAB && v0 > cur.lo && v0 < cur.hi) which = 'move';
+      const upd = ev => {
+        const v = val(ev);
+        this.setState(s => {
+          let c = { ...s.rg[k] };
+          if (which === 'move') { const w = cur.hi - cur.lo, lo = Math.max(0, Math.min(1 - w, cur.lo + v - v0)); c = { lo, hi: lo + w }; }
+          else if (which === 'hi') c.hi = Math.max(v, c.lo); else c.lo = Math.min(v, c.hi);
+          return { rg: { ...s.rg, [k]: c } };
+        });
+      };
+      const up = () => { window.removeEventListener('pointermove', upd); window.removeEventListener('pointerup', up); };
+      if (which !== 'move') upd(e);
+      window.addEventListener('pointermove', upd);
+      window.addEventListener('pointerup', up);
+    };
+  }
+  renderVals() {
+    const rg = this.state.rg, inR = (v, r) => v >= r.lo - .005 && v <= r.hi + .005;
+    const faders = CH.map(c => {
+      const { lo, hi } = rg[c.k];
+      return {
+        name: c.name, val: rng(c.fmt(lo), c.fmt(hi)), loW: c.lo, hiW: c.hi,
+        bandTop: pct(1 - hi), bandH: pct(hi - lo),
+        hiCap: `calc(${pct(1 - hi)} - 12px)`, loCap: `calc(${pct(1 - lo)} - 12px)`,
+        ticks: c.vs.map(v => ({ top: pct(1 - v), op: inR(v, rg[c.k]) ? .85 : .3 })),
+        down: this.down(c.k)
+      };
+    });
+    const scale = Array.from({ length: 11 }, (_, i) => ({ top: pct(i / 10), w: i % 5 === 0 ? '12px' : '7px', lbl: i % 5 === 0 ? String(10 - i) : '' }));
+    return { faders, scale };
+  }
+}
+</script>
+</body>
+</html>

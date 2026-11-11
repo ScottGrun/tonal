@@ -71,11 +71,16 @@ function Waterfall() {
   return (
     <div className={s.waterfall} aria-hidden="true">
       {Array.from({ length: cols }, (_, c) => (
-        <div key={c} className={s.wfCol} style={{ ['--c' as string]: c, ['--o' as string]: c % 2 }}>
-          {Array.from({ length: rows }, (_, r) => {
+        <div
+          key={c}
+          className={s.wfCol}
+          style={{ ['--c' as string]: c, ['--h' as string]: `${rows * (TILE + GAP)}px`, ['--dur' as string]: `${60 + (c % 3) * 12}s` }}
+        >
+          {Array.from({ length: rows * 2 }, (_, i) => {
+            const r = i % rows;
             const url = slotArt[c * rows + r];
             return (
-              <span key={r} className={s.cover}>
+              <span key={i} className={s.cover}>
                 {url && (
                   <img
                     key={url}

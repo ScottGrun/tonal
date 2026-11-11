@@ -29,6 +29,9 @@ interface PlayerState {
   positionMs: number;
   durationMs: number;
   toggle: (track: PlayerTrack) => Promise<void>;
+  /** Start the next / previous track of the queue (see setQueueProvider). */
+  next: () => Promise<void>;
+  previous: () => Promise<void>;
   pause: () => void;
   seek: (ms: number) => void;
   shutdown: () => void;
@@ -42,6 +45,13 @@ const loadVolume = () => {
   const v = Number(localStorage.getItem(VOLUME_KEY));
   return localStorage.getItem(VOLUME_KEY) !== null && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.8;
 };
+
+/** Play order, supplied by the UI layer (the table as shown). Read on demand so it is never stale. */
+let queueProvider: (() => PlayerTrack[]) | null = null;
+export const setQueueProvider = (fn: (() => PlayerTrack[]) | null) => {
+  queueProvider = fn;
+};
+const getQueue = () => queueProvider?.() ?? [];
 
 const initial = {
   status: 'idle' as PlayerStatus,
@@ -64,6 +74,7 @@ let deviceId: string | null = null;
 let initPromise: Promise<boolean> | null = null;
 let epoch = 0; // bumped by shutdown(); invalidates in-flight init
 let seq = 0; // bumped per play request; invalidates superseded requests
+let endedSeq = -1; // play request whose natural end was already handled (one end, one advance)
 let pendingId: string | null = null; // track a play request is starting, until the SDK confirms it
 let waiters: ((id: string | null) => void)[] = [];
 let anchor = { pos: 0, at: 0 };
@@ -156,6 +167,20 @@ export const usePlayer = create<PlayerState>((set, get) => {
       pendingId = null;
     }
     const prev = get();
+    // Natural end: the SDK reports paused at position 0 with the track in its own history.
+    const ended =
+      s.paused &&
+      s.position === 0 &&
+      !prev.paused &&
+      prev.currentTrackId === cur.id &&
+      s.track_window.previous_tracks.some((t) => (t.linked_from?.id ?? t.id ?? t.uri) === cur.id);
+    if (ended && endedSeq !== seq) {
+      endedSeq = seq;
+      stopTicker();
+      set({ paused: true, positionMs: 0 });
+      void get().next();
+      return;
+    }
     const duration = s.duration || cur.durationMs || prev.durationMs;
     anchor = { pos: s.position, at: performance.now() };
     set({
@@ -320,6 +345,22 @@ export const usePlayer = create<PlayerState>((set, get) => {
           failAndDrop('premium-required');
         } else fail('error');
       }
+    },
+
+    async next() {
+      const q = getQueue();
+      const i = q.findIndex((t) => t.id === get().currentTrackId);
+      // Not in the queue (e.g. filtered out): start from the top.
+      const target = i < 0 ? q[0] : q[i + 1];
+      if (target) await get().toggle(target);
+    },
+
+    async previous() {
+      const st = get();
+      if (st.positionMs > 3000) return get().seek(0);
+      const q = getQueue();
+      const i = q.findIndex((t) => t.id === st.currentTrackId);
+      if (i > 0) await get().toggle(q[i - 1]);
     },
 
     pause() {
