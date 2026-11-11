@@ -108,6 +108,11 @@ const initial = {
 
 const LOAD_ART_CAP = 400; // enough to fill a full-screen loading wall; strings only, cheap
 let loadToken = 0;
+/** Content key of a genre recipe, so "changed since the faders were last fitted" ignores no-op edits. */
+const genreKey = (f: GenreFilter) => `${f.mode}|${[...f.keep].sort().join(',')}|${[...f.drop].sort().join(',')}`;
+const NO_GENRE_KEY = genreKey(EMPTY_GENRE_FILTER);
+/** Recipe the fader ranges were last fitted to (see setFilterTab). */
+let fittedGenreKey = NO_GENRE_KEY;
 let gapAbort: AbortController | null = null;
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -133,6 +138,7 @@ export const useStore = create<TonalState>()((set, get) => ({
 
   async openPlaylist(id) {
     const token = ++loadToken;
+    fittedGenreKey = NO_GENRE_KEY;
     gapAbort?.abort();
     const source = get().playlists.find((p) => p.id === id);
     set({
@@ -232,10 +238,31 @@ export const useStore = create<TonalState>()((set, get) => ({
   },
 
   setFilterTab(filterTab) {
+    const s = get();
+    // Back to SOUND after the genre recipe changed: fit the faders to the songs the recipe leaves,
+    // so the caps start at their min/max. Unchanged recipe: keep whatever the user dialled in.
+    if (filterTab === 'sound' && s.filterTab !== 'sound' && s.playlistExtents) {
+      const key = genreKey(s.genreFilter);
+      if (key !== fittedGenreKey) {
+        const left = s.tracks.filter((t) => t.norm && !s.excluded.has(t.id) && passesGenre(t, s.genreFilter));
+        if (left.length) {
+          fittedGenreKey = key;
+          const fit = extents(left);
+          const ranges = { ...s.playlistExtents };
+          // A channel with no usable values among the remaining songs keeps the playlist's full range.
+          for (const c of Object.keys(fit) as Channel[]) {
+            if (Number.isFinite(fit[c].lo) && Number.isFinite(fit[c].hi)) ranges[c] = fit[c];
+          }
+          set({ filterTab, ranges });
+          return;
+        }
+      }
+    }
     set({ filterTab });
   },
 
   resetRanges() {
+    fittedGenreKey = NO_GENRE_KEY;
     const { playlistExtents } = get();
     set((s) => ({
       ...(playlistExtents ? { ranges: playlistExtents } : {}),
