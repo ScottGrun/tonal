@@ -86,8 +86,8 @@ export function attachFeatures(
   return raw.map((r) => {
     const f = features.get(r.id) ?? null;
     return f
-      ? { ...r, features: f, norm: normalize(f, scale), camelot: toCamelot(f.key, f.mode) }
-      : { ...r, features: null, norm: null, camelot: null };
+      ? { ...r, features: f, norm: normalize(f, scale), camelot: toCamelot(f.key, f.mode), genres: [] }
+      : { ...r, features: null, norm: null, camelot: null, genres: [] };
   });
 }
 

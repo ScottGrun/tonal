@@ -1,5 +1,5 @@
 // DEV-ONLY: deterministic fake playlist for viewing the main UI without Spotify. Never imported in production.
-import { attachFeatures, scaleFor } from '../domain';
+import { attachFeatures, attachGenres, scaleFor } from '../domain';
 import type { AudioFeatures, RawTrack, Track } from '../domain';
 
 export const MOCK_DATA_MARKER = 'tonal-dev-mock-data';
@@ -19,6 +19,16 @@ const ADJ = ['Midnight', 'Neon', 'Velvet', 'Hollow', 'Golden', 'Paper', 'Electri
 const NOUN = ['Hearts', 'Rivers', 'Machines', 'Summer', 'Echoes', 'Gardens', 'Satellites', 'Ghosts', 'Highways', 'Mirrors', 'Tides', 'Letters', 'Skyline', 'Static', 'Orchard'];
 const FIRST = ['Nova', 'The', 'Lunar', 'Mara', 'Kite', 'Oslo', 'Juno', 'Pale', 'Ivory', 'Arc', 'Sable', 'Wren'];
 const SECOND = ['Parade', 'Cartel', 'Weather', 'Choir', 'Assembly', 'Motel', 'Club', 'Lines', 'Division', 'Season', 'Harbor', 'Fires'];
+
+const MOCK_GENRES = [
+  'rock', 'classic rock', 'hard rock', 'art rock', 'psychedelic rock', 'garage rock', 'blues rock', 'folk rock',
+  'heavy metal', 'thrash metal', 'metalcore', 'punk', 'pop punk', 'post-punk',
+  'pop', 'dance pop', 'electropop', 'synthpop', 'k-pop', 'indie pop', 'indie rock', 'alternative rock', 'shoegaze', 'dream pop', 'bedroom pop',
+  'hip hop', 'trap', 'rap', 'uk drill', 'boom bap', 'r&b', 'neo soul', 'soul', 'funk', 'disco', 'nu disco',
+  'house', 'deep house', 'tech house', 'french house', 'techno', 'trance', 'drum and bass', 'dubstep', 'uk garage',
+  'electronica', 'ambient', 'synthwave', 'downtempo', 'jazz', 'bebop', 'blues', 'country', 'bluegrass', 'folk', 'singer-songwriter',
+  'classical', 'soundtrack', 'neoclassical', 'latin pop', 'reggaeton', 'salsa', 'reggae', 'dancehall', 'afrobeats', 'bollywood', 'christmas',
+];
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 
@@ -64,6 +74,7 @@ export function buildMock(n: number): MockPlaylist {
       uri: `spotify:track:${id}`,
       title,
       artists,
+      artistIds: artists.map((a) => `mockartist-${a.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`),
       albumArt: artFor(rand),
       durationMs: Math.round((120 + rand() * 200) * 1000),
       isrc: null,
@@ -92,6 +103,18 @@ export function buildMock(n: number): MockPlaylist {
   }
 
   const scale = scaleFor(feats.values());
-  const tracks = attachFeatures(raw, feats, scale);
+  // Genres per artist from a separate seeded stream so the rest of the mock is unchanged.
+  const grand = mulberry32(4242);
+  const byArtist = new Map<string, string[]>();
+  for (const r of raw) {
+    for (const id of r.artistIds) {
+      if (byArtist.has(id)) continue;
+      const k = grand() < 0.1 ? 0 : 1 + Math.floor(grand() * 3.99);
+      const gs = new Set<string>();
+      for (let j = 0; j < k; j++) gs.add(MOCK_GENRES[Math.floor(grand() * MOCK_GENRES.length)]);
+      byArtist.set(id, [...gs]);
+    }
+  }
+  const tracks = attachGenres(attachFeatures(raw, feats, scale), raw, byArtist);
   return { raw, tracks };
 }

@@ -63,10 +63,43 @@ interface RowProps {
   isRef: boolean;
   sim: number | undefined;
   showMatch: boolean;
+  genreMode: boolean;
+  keep: ReadonlySet<string>;
+  drop: ReadonlySet<string>;
   onContext: (x: number, y: number, t: Track) => void;
 }
 
-const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, showMatch, onContext }: RowProps) {
+const EMPTY_SET: ReadonlySet<string> = new Set();
+const MAX_CHIPS = 4;
+
+const GenreCell = memo(function GenreCell({
+  genres, keep, drop,
+}: {
+  genres: string[]; keep: ReadonlySet<string>; drop: ReadonlySet<string>;
+}) {
+  if (genres.length === 0) return <span className={s.noGenres}>no genres</span>;
+  const shown = genres.slice(0, MAX_CHIPS);
+  const rest = genres.length - MAX_CHIPS;
+  const restNarrow = genres.length - 2; // narrow layouts show only 2 chips
+  return (
+    <span className={s.genres} title={genres.join(', ')}>
+      {shown.map((g, i) => (
+        <span
+          key={g}
+          className={`${s.chip} ${keep.has(g) ? s.chipKeep : drop.has(g) ? s.chipDrop : ''} ${i >= 2 ? s.chipExtra : ''}`}
+        >
+          {g}
+        </span>
+      ))}
+      {rest > 0 && <span className={`${s.chip} ${s.chipMore} ${s.moreWide}`}>+{rest}</span>}
+      {restNarrow > 0 && <span className={`${s.chip} ${s.chipMore} ${s.moreNarrow}`}>+{restNarrow}</span>}
+    </span>
+  );
+});
+
+const Row = memo(function Row({
+  track: t, top, num, pass, excluded, isRef, sim, showMatch, genreMode, keep, drop, onContext,
+}: RowProps) {
   const dim = !pass;
   const mode = usePlayMode(t.id);
   const toggle = usePlayer((p) => p.toggle);
@@ -75,6 +108,7 @@ const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, 
   const cls = [
     s.grid,
     showMatch ? s.withMatch : '',
+    genreMode ? s.genreMode : '',
     s.row,
     isRef ? s.ref : '',
     dim ? s.dim : '',
@@ -110,16 +144,22 @@ const Row = memo(function Row({ track: t, top, num, pass, excluded, isRef, sim, 
         <span className={s.title}>{t.title}</span>
         <span className={s.artist}> · {t.artists.join(', ')}</span>
       </span>
-      <span className={s.mono}>{displayValue(t, 'tempo')}</span>
-      <span className={s.mono}>{displayValue(t, 'key')}</span>
-      {ATTRS.map((c) => (
-        <span key={c} className={s.attr}>
-          <span className={s.bar}>
-            {t.norm && <span className={s.fill} style={{ width: `${t.norm[c] * 100}%` }} />}
-          </span>
-          <span className={s.attrVal}>{displayValue(t, c)}</span>
-        </span>
-      ))}
+      {genreMode ? (
+        <GenreCell genres={t.genres} keep={keep} drop={drop} />
+      ) : (
+        <>
+          <span className={s.mono}>{displayValue(t, 'tempo')}</span>
+          <span className={s.mono}>{displayValue(t, 'key')}</span>
+          {ATTRS.map((c) => (
+            <span key={c} className={s.attr}>
+              <span className={s.bar}>
+                {t.norm && <span className={s.fill} style={{ width: `${t.norm[c] * 100}%` }} />}
+              </span>
+              <span className={s.attrVal}>{displayValue(t, c)}</span>
+            </span>
+          ))}
+        </>
+      )}
       {showMatch && <span className={s.match}>{isRef ? 'REF' : excluded || sim === undefined ? '—' : `${sim}%`}</span>}
     </div>
   );
@@ -151,6 +191,10 @@ export default function TrackTable() {
   const { ids, count } = usePassing();
   const excluded = useStore((st) => st.excluded);
   const ref = useReferenceTrack();
+  const genreMode = useStore((st) => st.filterTab) === 'genre';
+  const genreFilter = useStore((st) => st.genreFilter);
+  const keepSet = useMemo(() => (genreMode ? new Set(genreFilter.keep) : EMPTY_SET), [genreMode, genreFilter.keep]);
+  const dropSet = useMemo(() => (genreMode ? new Set(genreFilter.drop) : EMPTY_SET), [genreMode, genreFilter.drop]);
   const sortKey = useStore((st) => st.sortKey);
   const setSort = useStore((st) => st.setSort);
   const setReference = useStore((st) => st.setReference);
@@ -177,7 +221,7 @@ export default function TrackTable() {
   if (ref) lastRef.current = ref;
   const shownRef = ref ?? lastRef.current; // kept while the label fades out
   const showMatch = ref !== null;
-  const headCls = `${s.grid} ${showMatch ? s.withMatch : ''} ${s.head}`;
+  const headCls = `${s.grid} ${showMatch ? s.withMatch : ''} ${genreMode ? s.genreMode : ''} ${s.head}`;
   const sortCell = (key: SortKey, label: string, extra?: string) => (
     <button
       key={key}
@@ -238,7 +282,7 @@ export default function TrackTable() {
         {sortCell('index', '#')}
         <span />
         <span className={s.hlabel}>Title</span>
-        {COLS.map((c) => sortCell(c.key, c.label))}
+        {genreMode ? <span className={s.hlabel}>Genres</span> : COLS.map((c) => sortCell(c.key, c.label))}
         {showMatch && sortCell('match', 'Match')}
       </div>
       <div ref={scrollRef} className={s.body}>
@@ -256,6 +300,9 @@ export default function TrackTable() {
                   isRef={ref?.id === t.id}
                   sim={sims.get(t.id)}
                   showMatch={showMatch}
+                  genreMode={genreMode}
+                  keep={keepSet}
+                  drop={dropSet}
                   onContext={onContext}
                 />
               </div>

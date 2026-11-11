@@ -11,6 +11,8 @@ export const ENDPOINTS = {
   createPlaylist: '/me/playlists',
   addItems: (id: string) => `/playlists/${encodeURIComponent(id)}/items`,
   audioFeatures: '/audio-features',
+  artists: '/artists',
+  artist: (id: string) => `/artists/${encodeURIComponent(id)}`,
   startPlayback: '/me/player/play',
 } as const;
 
@@ -141,7 +143,7 @@ interface ApiTrack {
   uri: string;
   name: string;
   duration_ms: number;
-  artists: { name: string }[];
+  artists: { id?: string | null; name: string }[];
   album?: { images?: ApiImage[] };
   external_ids?: { isrc?: string };
 }
@@ -151,7 +153,7 @@ interface ApiItem {
   track?: ApiTrack | null;
 }
 
-const TRACK_FIELDS = 'type,id,uri,name,duration_ms,artists(name),album(images),external_ids(isrc)';
+const TRACK_FIELDS = 'type,id,uri,name,duration_ms,artists(id,name),album(images),external_ids(isrc)';
 // Request both `item` (current) and `track` (deprecated) so either API shape works.
 const ITEM_FIELDS = `items(is_local,item(${TRACK_FIELDS}),track(${TRACK_FIELDS})),total,next`;
 
@@ -163,6 +165,7 @@ function toRaw(it: ApiItem): RawTrack | null {
     uri: t.uri,
     title: t.name,
     artists: (t.artists ?? []).map((a) => a.name),
+    artistIds: (t.artists ?? []).flatMap((a) => (a.id ? [a.id] : [])),
     albumArt: pickImage(t.album?.images),
     durationMs: t.duration_ms,
     isrc: t.external_ids?.isrc?.toUpperCase() ?? null,
@@ -236,4 +239,67 @@ export async function createPlaylist(
     });
   }
   return { id: pl.id, url: pl.external_urls.spotify };
+}
+
+const ARTISTS_BATCH = 50;
+const ARTIST_CONCURRENCY = 4;
+/** Set once the batch endpoint is refused (dev-mode removal); per-artist calls are used for the session. */
+let batchArtistsUnavailable = false;
+
+/** Genres per artist id (lowercase). Artists absent from a response map to []. */
+export async function getArtistGenres(
+  ids: string[],
+  onProgress?: (done: number, total: number) => void,
+  signal?: AbortSignal,
+): Promise<Map<string, string[]>> {
+  const unique = [...new Set(ids)];
+  const out = new Map<string, string[]>();
+  const total = unique.length;
+  let done = 0;
+  const tick = (n: number) => {
+    done += n;
+    onProgress?.(Math.min(done, total), total);
+  };
+  const clean = (g: string[] | null | undefined) => (g ?? []).map((x) => x.toLowerCase());
+
+  const single = async (id: string) => {
+    try {
+      const a = await request<{ genres?: string[] }>(ENDPOINTS.artist(id));
+      out.set(id, clean(a?.genres));
+    } catch (e) {
+      // A missing artist is just genre-less; anything else (auth, rate limit) should surface.
+      if (e instanceof SpotifyApiError && e.status === 404) out.set(id, []);
+      else throw e;
+    }
+    tick(1);
+  };
+  const singles = async (list: string[]) => {
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < list.length && !signal?.aborted) await single(list[cursor++]);
+    };
+    await Promise.all(Array.from({ length: Math.min(ARTIST_CONCURRENCY, list.length) }, worker));
+  };
+
+  for (let i = 0; i < unique.length; i += ARTISTS_BATCH) {
+    if (signal?.aborted) break;
+    const chunk = unique.slice(i, i + ARTISTS_BATCH);
+    if (!batchArtistsUnavailable) {
+      try {
+        const res = await request<{ artists: ({ id: string; genres?: string[] } | null)[] }>(
+          ENDPOINTS.artists,
+          { query: { ids: chunk.join(',') } },
+        );
+        for (const a of res?.artists ?? []) if (a) out.set(a.id, clean(a.genres));
+        for (const id of chunk) if (!out.has(id)) out.set(id, []);
+        tick(chunk.length);
+        continue;
+      } catch (e) {
+        if (!(e instanceof SpotifyApiError && [403, 404, 410].includes(e.status))) throw e;
+        batchArtistsUnavailable = true;
+      }
+    }
+    await singles(chunk);
+  }
+  return out;
 }

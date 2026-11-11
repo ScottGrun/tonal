@@ -30,10 +30,9 @@ const SCALE = Array.from({ length: 11 }, (_, i) => ({
   label: i % 5 === 0 ? String(10 - i) : '',
 }));
 
-/** Static tick layers. The bright layer is clipped to the range by CSS, so dragging never redraws. */
-const Ticks = memo(function Ticks({ tracks, channel, lo, hi }: { tracks: Track[]; channel: Channel; lo: number; hi: number }) {
-  const dimRef = useRef<HTMLCanvasElement>(null);
-  const brightRef = useRef<HTMLCanvasElement>(null);
+/** Static tick layer: every song at full strength whether or not it is inside the range; dragging never redraws. */
+const Ticks = memo(function Ticks({ tracks, channel }: { tracks: Track[]; channel: Channel }) {
+  const ref = useRef<HTMLCanvasElement>(null);
 
   const theme = useTheme();
 
@@ -65,22 +64,10 @@ const Ticks = memo(function Ticks({ tracks, channel, lo, hi }: { tracks: Track[]
         ctx.fillRect(62, y, 8, 1);
       }
     };
-    // Spec: .3 outside the range, .85 inside. The bright layer composites over the dim one:
-    // 1 - (1 - .3)(1 - .786) = .85.
-    draw(dimRef.current, 0.3);
-    draw(brightRef.current, 0.786);
+    draw(ref.current, 0.85);
   }, [tracks, channel, theme]);
 
-  return (
-    <>
-      <canvas ref={dimRef} className={s.canvas} />
-      <canvas
-        ref={brightRef}
-        className={s.canvas}
-        style={{ clipPath: `inset(${(1 - hi) * H}px 0 ${lo * H}px 0)` }}
-      />
-    </>
-  );
+  return <canvas ref={ref} className={s.canvas} />;
 });
 
 function Fader({ channel }: { channel: Channel }) {
@@ -214,7 +201,7 @@ function Fader({ channel }: { channel: Channel }) {
               )}
             </div>
           ))}
-          <Ticks tracks={tracks} channel={channel} lo={lo} hi={hi} />
+          <Ticks tracks={tracks} channel={channel} />
           <div className={s.slot} />
           <div className={s.band} style={{ top: (1 - hi) * H, height: Math.max(0, (hi - lo) * H) }} />
           <div className={s.cap} style={{ top: (1 - hi) * H - CAP_H / 2 }} {...aria('maximum', hi)} onKeyDown={onKey('hi')}>

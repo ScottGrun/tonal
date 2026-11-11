@@ -119,6 +119,50 @@
 .withMatch {
   grid-template-columns: 24px 34px minmax(0, 1fr) 44px 40px repeat(6, var(--attr-w)) 48px;
 }
+/* Genre tab: the eight sound columns collapse into one Genres column. */
+.genreMode {
+  grid-template-columns: 24px 34px minmax(0, 1fr) minmax(0, 1.4fr);
+}
+.genreMode.withMatch {
+  grid-template-columns: 24px 34px minmax(0, 1fr) minmax(0, 1.4fr) 48px;
+}
+.genres {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.chip {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.chipKeep {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.chipDrop {
+  color: var(--muted-2);
+  text-decoration: line-through;
+}
+.chipMore {
+  color: var(--muted-2);
+}
+.moreNarrow {
+  display: none;
+}
+.noGenres {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted-2);
+}
 .head {
   height: 36px;
   background: var(--panel);
@@ -380,6 +424,14 @@
   .hint {
     font-size: 11px;
   }
+  /* Genres: 2 chips + "+N" (counted for 2 shown). */
+  .chipExtra,
+  .moreWide {
+    display: none;
+  }
+  .moreNarrow {
+    display: inline;
+  }
 }
 
 /* Touch: bigger header tap targets, touch wording for the hint. */
@@ -396,8 +448,8 @@
 }
 
 /* Tall enough windows and wide enough for the single-screen layout: the table fills the rest of the screen.
-   Must match MainScreen.module.css (<= 1100px the tune screen scrolls as a page instead). */
-@media (min-height: 760px) and (min-width: 1101px) {
+   Must match MainScreen.module.css (<= 1100px wide or < 1000px tall the tune screen scrolls as a page instead). */
+@media (min-height: 1000px) and (min-width: 1101px) {
   .table {
     flex: 1;
     min-height: 0;

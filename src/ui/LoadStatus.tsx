@@ -145,7 +145,9 @@ export function LoadStatusPanel() {
         ? `Loading tracks ${num(done)} / ${num(total)}`
         : phase === 'features'
           ? `Reading sound data ${num(done)} / ${num(total)}`
-          : `Analysing ${num(done)} / ${num(total)} tracks missing sound data`;
+          : phase === 'genres'
+            ? `Reading genres ${num(done)} / ${num(total)}`
+            : `Analysing ${num(done)} / ${num(total)} tracks missing sound data`;
     pct = total > 0 ? Math.min(100, (done / total) * 100) : 0;
   } else if (playlistsStatus === 'loading') {
     label = 'Loading your playlists…';

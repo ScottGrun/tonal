@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#d9d1c3}a{color:#1f1c18}a:hover{color:oklch(0.55 0.15 50)}input::placeholder{color:#a89c8a}</style></helmet>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:safe center;padding:40px;box-sizing:border-box;overflow-x:auto">
+<div style="width:1224px;min-width:1224px;flex:none;background:#efe9df;color:#1f1c18;font-family:'Archivo',sans-serif;border-radius:10px;padding:22px 26px 26px;box-sizing:border-box;box-shadow:0 12px 30px rgba(60,40,20,.16);display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;gap:6px;padding:5px;border-radius:8px;background:#e3dccf;box-shadow:inset 0 2px 4px rgba(60,40,20,.2),0 1px 0 #fff">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><div onClick="{{ t.go }}" style="display:flex;align-items:center;gap:8px;padding:9px 18px;border-radius:5px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;background:{{ t.bg }};box-shadow:{{ t.sh }};transform:{{ t.ty }}"><div style="width:6px;height:6px;border-radius:50%;background:{{ t.led }};box-shadow:{{ t.ledSh }}"></div><span>{{ t.label }}</span></div></sc-for>
+    </div>
+  </div>
+  <sc-if value="{{ isSound }}" hint-placeholder-val="{{ false }}">
+  <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px">
+    <sc-for list="{{ ch }}" as="f" hint-placeholder-count="8">
+      <div style="background:linear-gradient(180deg,#f3eee5,#e3dccf);border-radius:8px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(60,40,20,.2)">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:#4a443c">{{ f.name }}</span>
+        <div style="width:100%;max-width:120px;background:linear-gradient(180deg,#1a1512,#0d0a08);box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 #fff;border-radius:4px;padding:7px 4px;display:flex;justify-content:center;box-sizing:border-box"><span style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:oklch(0.8 0.16 62);text-shadow:0 0 6px oklch(0.72 0.18 55 / .8);white-space:nowrap">{{ f.val }}</span></div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#6d665b;white-space:nowrap">{{ f.hiW }}</span>
+        <div onPointerDown="{{ f.down }}" style="position:relative;width:96px;height:240px;margin:4px 0;cursor:ns-resize;touch-action:none">
+          <sc-for list="{{ f.scale }}" as="s" hint-placeholder-count="11"><div style="position:absolute;right:62px;height:1px;background:#6d665b;width:{{ s.w }};top:{{ s.top }}"></div><span style="position:absolute;left:2px;font-family:'JetBrains Mono',monospace;font-size:8px;color:#6d665b;transform:translateY(-50%);top:{{ s.top }}">{{ s.lbl }}</span></sc-for>
+          <sc-for list="{{ f.ticks }}" as="t" hint-placeholder-count="16"><div style="position:absolute;left:62px;width:8px;height:1px;background:{{ t.bg }};top:{{ t.top }}"></div></sc-for>
+          <div style="position:absolute;left:42px;top:-6px;bottom:-6px;width:10px;border-radius:5px;background:#3a342c;box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 1px 0 #fff"></div>
+          <div style="position:absolute;left:45px;width:4px;border-radius:2px;background:oklch(0.68 0.16 50);top:{{ f.bandTop }};height:{{ f.bandH }}"></div>
+          <div style="position:absolute;left:23px;width:48px;height:24px;border-radius:4px;background:linear-gradient(180deg,#3a3631,#1f1c18 45%,#2c2925);box-shadow:0 3px 5px rgba(40,25,10,.45),inset 0 1px 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;top:{{ f.hiCapM }}"><div style="width:30px;height:2px;background:#efe9df"></div></div>
+          <div style="position:absolute;left:23px;width:48px;height:24px;border-radius:4px;background:linear-gradient(180deg,#3a3631,#1f1c18 45%,#2c2925);box-shadow:0 3px 5px rgba(40,25,10,.45),inset 0 1px 0 rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;top:{{ f.loCapM }}"><div style="width:30px;height:2px;background:#efe9df"></div></div>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#6d665b;white-space:nowrap">{{ f.loW }}</span>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+  <sc-if value="{{ isGenre }}" hint-placeholder-val="{{ true }}">
+  <div style="display:grid;grid-template-columns:200px minmax(0,1fr) 340px;gap:20px;height:400px">
+    <div style="display:flex;flex-direction:column;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #ddd5c7">
+      <div style="height:34px;display:flex;align-items:center;padding:0 14px;background:#e6dfd2;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6d665b">FAMILY</div>
+      <div style="flex:1;min-height:0;overflow-y:auto">
+        <sc-for list="{{ fams }}" as="fm" hint-placeholder-count="9">
+          <div onClick="{{ fm.go }}" style="display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-top:1px solid #e0d8ca;cursor:pointer;background:{{ fm.bg }};color:{{ fm.col }}">
+            <span style="flex:1;font-size:14px;white-space:nowrap">{{ fm.name }}</span>
+            <span style="font-size:8px;color:oklch(0.62 0.16 50)">{{ fm.picked }}</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:{{ fm.sub }}">{{ fm.n }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+      <div style="display:flex;align-items:center;gap:16px">
+        <div style="flex:1;display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-radius:8px;background:#f6f2ea;box-shadow:inset 0 0 0 1px #ddd5c7">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#8f8677">⌕</span>
+          <input value="{{ q }}" onChange="{{ onQ }}" placeholder="Search genres, e.g. punk" style="flex:1;min-width:0;background:transparent;border:0;outline:0;font-family:'Archivo',sans-serif;font-size:14px;color:#1f1c18">
+        </div>
+        <div style="display:flex;gap:14px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em">
+          <sc-for list="{{ sorts }}" as="s" hint-placeholder-count="2"><span onClick="{{ s.go }}" style="cursor:pointer;white-space:nowrap;text-underline-offset:3px;color:{{ s.col }};text-decoration:{{ s.deco }}">{{ s.label }}</span></sc-for>
+        </div>
+      </div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:#6d665b">{{ listHead }}</span>
+      <div style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:12px;box-shadow:inset 0 0 0 1px #ddd5c7">
+        <sc-for list="{{ list }}" as="g" hint-placeholder-count="9">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 40px 28px;gap:12px;align-items:center;height:40px;padding:0 12px 0 14px;border-top:1px solid #e0d8ca;background:{{ g.rowBg }}" style-hover="background:#e9e2d6">
+            <span style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.name }}</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right">{{ g.cnt }}</span>
+            <div onClick="{{ g.add }}" style="width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;font-weight:600;background:{{ g.btnBg }};color:{{ g.btnCol }};box-shadow:{{ g.btnSh }}">{{ g.btn }}</div>
+          </div>
+        </sc-for>
+        <sc-if value="{{ noHits }}" hint-placeholder-val="{{ false }}"><div style="padding:24px;text-align:center;font-size:13px;color:#6d665b">No genres in this playlist match.</div></sc-if>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;min-height:0;background:linear-gradient(180deg,#1a1512,#0d0a08);box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 #fff;border-radius:8px;padding:14px;color:#e8e2d6">
+      <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em"><span style="color:oklch(0.8 0.16 62);text-shadow:0 0 6px oklch(0.72 0.18 55 / .8);">KEEP</span><span style="color:oklch(0.64 0.11 58);">tracks tagged with</span><span onClick="{{ modeTog }}" style="padding:3px 8px;cursor:pointer;border-radius:5px;background:#2a2420;box-shadow:inset 0 1px 3px rgba(0,0,0,.7);font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:oklch(0.8 0.16 62);text-shadow:0 0 6px oklch(0.72 0.18 55 / .8);">{{ modeWord }} ▾</span><span style="color:oklch(0.64 0.11 58);">of</span></div>
+          <sc-for list="{{ keeps }}" as="r" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 12px;border-radius:5px;background:rgba(255,170,60,.07);box-shadow:inset 0 0 0 1px rgba(255,170,60,.16)">
+              <span style="flex:1;min-width:0;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:{{ r.nameCol }}">{{ r.name }}</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:oklch(0.64 0.11 58);">{{ r.cnt }}</span>
+              <span onClick="{{ r.move }}" style="padding:4px 7px;cursor:pointer;border-radius:5px;background:#2a2420;box-shadow:inset 0 1px 3px rgba(0,0,0,.7);font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#a89c8a">{{ r.moveLbl }}</span>
+              <span onClick="{{ r.drop }}" style="cursor:pointer;font-size:15px;color:#8a8378;padding:0 2px">×</span>
+            </div></sc-for>
+          <sc-if value="{{ noKeep }}" hint-placeholder-val="{{ false }}"><div style="height:40px;display:flex;align-items:center;justify-content:center;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,170,60,.16);font-family:'JetBrains Mono',monospace;font-size:11px;color:oklch(0.64 0.11 58);">any genre · add from the list</div></sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em"><span style="color:oklch(0.68 0.18 30);text-shadow:0 0 6px oklch(0.6 0.2 28 / .7);">DROP</span><span style="color:oklch(0.64 0.11 58);">tracks tagged with any of</span></div>
+          <sc-for list="{{ drops }}" as="r" hint-placeholder-count="1"><div style="display:flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 12px;border-radius:5px;background:rgba(255,90,60,.06);box-shadow:inset 0 0 0 1px rgba(255,90,60,.18)">
+              <span style="flex:1;min-width:0;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:{{ r.nameCol }}">{{ r.name }}</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:oklch(0.64 0.11 58);">{{ r.cnt }}</span>
+              <span onClick="{{ r.move }}" style="padding:4px 7px;cursor:pointer;border-radius:5px;background:#2a2420;box-shadow:inset 0 1px 3px rgba(0,0,0,.7);font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#a89c8a">{{ r.moveLbl }}</span>
+              <span onClick="{{ r.drop }}" style="cursor:pointer;font-size:15px;color:#8a8378;padding:0 2px">×</span>
+            </div></sc-for>
+          <sc-if value="{{ noDrop }}" hint-placeholder-val="{{ true }}"><div style="height:40px;display:flex;align-items:center;justify-content:center;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,90,60,.16);font-family:'JetBrains Mono',monospace;font-size:11px;color:oklch(0.64 0.11 58);">nothing dropped · use ↓ DROP</div></sc-if>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,170,60,.14);padding-top:10px">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:oklch(0.8 0.16 62);text-shadow:0 0 6px oklch(0.72 0.18 55 / .8);">{{ n }} TRACKS MATCH</span>
+        <span onClick="{{ clear }}" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;padding:6px 11px;border-radius:5px;background:linear-gradient(180deg,#fbf8f2,#ddd5c7);box-shadow:inset 0 1px 0 #fff,0 2px 3px rgba(60,40,20,.3);cursor:pointer;color:#1f1c18" style-active="box-shadow:inset 0 2px 4px rgba(60,40,20,.35);transform:translateY(1px)">CLEAR</span>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const R = n => Math.round(n);
+const CH = [
+  { k: 'tempo', name: 'TEMPO', lo: 'Slow', hi: 'Fast', fmt: v => R(60 + v * 120), vs: [.38,.52,.27,.44,.6,.33,.48,.21,.55,.4,.3,.66,.45,.24,.5,.36] },
+  { k: 'key', name: 'KEY', lo: 'A♭m', hi: 'D♭m', fmt: v => Math.min(12, Math.max(1, R(v * 12))), vs: [.08,.25,.33,.5,.58,.75,.83,.17,.42,.67,.92,1,.25,.5,.75,.33] },
+  { k: 'energy', name: 'ENERGY', lo: 'Calm', hi: 'Intense', fmt: v => R(v * 100), vs: [.72,.65,.41,.88,.55,.3,.79,.62,.48,.22,.7,.84,.58,.35,.67,.51] },
+  { k: 'dance', name: 'DANCE', lo: 'Loose', hi: 'Danceable', fmt: v => R(v * 100), vs: [.61,.74,.38,.69,.52,.44,.81,.57,.63,.29,.66,.77,.5,.4,.72,.55] },
+  { k: 'mood', name: 'MOOD', lo: 'Dark', hi: 'Bright', fmt: v => R(v * 100), vs: [.32,.45,.21,.58,.4,.18,.63,.37,.5,.15,.42,.7,.34,.26,.55,.39] },
+  { k: 'acoustic', name: 'ACOUSTIC', lo: 'Electronic', hi: 'Acoustic', fmt: v => R(v * 100), vs: [.08,.12,.46,.04,.2,.61,.06,.15,.28,.72,.1,.03,.33,.55,.09,.24] },
+  { k: 'loud', name: 'LOUDNESS', lo: 'Quiet', hi: 'Loud', fmt: v => R(v * 20 - 20), vs: [.7,.74,.51,.38,.79,.63,.6,.81,.67,.29,.68,.71,.75,.16,.71,.55] },
+  { k: 'instr', name: 'INSTR.', lo: 'Vocal', hi: 'Instrumental', fmt: v => R(v * 100), vs: [.08,.02,.31,.05,.12,.44,.03,.62,.18,.71,.22,.01,.35,.58,.09,.27] }
+];
+const G = ["indie rock","alternative rock","punk rock","pop punk","nu metal","post-punk","emo","grunge","shoegaze","dream pop","synthwave","darkwave","new wave","post-hardcore","metalcore","alternative metal","hard rock","garage rock","surf rock","psychedelic rock","stoner rock","math rock","noise rock","skate punk","hardcore punk","ska punk","rap metal","industrial","industrial metal","gothic rock","coldwave","chillwave","vaporwave","electropop","synth-pop","indie pop","bedroom pop","art pop","chamber pop","baroque pop","folk rock","indie folk","americana","alt-country","singer-songwriter","soft rock","yacht rock","classic rock","blues rock","southern rock","heavy metal","thrash metal","death metal","black metal","doom metal","sludge metal","progressive rock","progressive metal","djent","post-rock","post-metal","ambient","dark ambient","drone","downtempo","trip-hop","lo-fi hip hop","boom bap","trap","cloud rap","emo rap","alternative hip hop","conscious hip hop","g-funk","grime","uk drill","r&b","alternative r&b","neo soul","funk","disco","nu-disco","house","deep house","tech house","techno","minimal techno","acid house","electro","breakbeat","drum and bass","liquid funk","jungle","dubstep","future bass","uk garage","2-step","hyperpop","glitch","idm","krautrock","space rock","britpop","madchester","jangle pop","power pop","riot grrrl","crust punk","oi","street punk","post-grunge","funk metal","glam rock","glam metal","jazz rap","nu jazz","acid jazz","bossa nova","city pop","j-rock","k-indie","afrobeats","reggaeton","dancehall","dub"];
+
+const FAM = [['Metal', ['metal', 'djent']], ['Hip hop', ['rap', 'hip hop', 'trap', 'boom bap', 'grime', 'drill', 'g-funk']], ['Punk & emo', ['punk', 'emo', 'hardcore', 'grrrl', 'oi']], ['Electronic', ['house', 'techno', 'wave', 'electro', 'step', 'bass', 'jungle', 'garage', 'idm', 'glitch', 'hyperpop', 'ambient', 'drone', 'downtempo', 'trip-hop', 'disco', 'synth', 'industrial', 'breakbeat', 'liquid']], ['Soul, funk & jazz', ['r&b', 'soul', 'funk', 'jazz', 'bossa']], ['Folk & country', ['folk', 'americana', 'country', 'singer']], ['Global', ['afrobeats', 'reggaeton', 'dancehall', 'dub', 'j-', 'k-', 'city pop']], ['Pop', ['pop']], ['Rock', ['rock', 'grunge', 'shoegaze', 'madchester']]];
+const famOf = g => { const n = G[g]; const i = FAM.findIndex(([, ks]) => ks.some(k => k.length <= 2 ? n === k : n.includes(k))); return i < 0 ? FAM.length - 1 : i; };
+// Sample library: 240 tracks, each tagged with 1–3 genres (skewed so a few genres are common)
+const LIB = (() => {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const wts = G.map((_, i) => 1 / Math.pow(i + 1.5, .9)), tot = wts.reduce((a, b) => a + b, 0);
+  const pick = () => { let r = rnd() * tot; for (let i = 0; i < G.length; i++) { r -= wts[i]; if (r <= 0) return i; } return 0; };
+  const T = Array.from({ length: 240 }, () => { const n = 1 + Math.floor(rnd() * 3), set = new Set(); while (set.size < n) set.add(pick()); return [...set]; });
+  T.slice(0, 18).forEach(t => { if (!t.includes(2)) t.push(2); });
+  T.slice(12, 30).forEach(t => { if (!t.includes(4)) t.push(4); });
+  return { T, cnt: G.map((_, g) => T.filter(t => t.includes(g)).length) };
+})();
+const pct = v => R(Math.max(0, Math.min(1, v)) * 1000) / 10 + '%';
+const neg = x => String(x).replace('-', '−');
+const rng = (a, b) => (String(a)[0] === '-' || String(b)[0] === '-') ? `${neg(a)} to ${neg(b)}` : `${a}–${b}`;
+const FULL = Object.fromEntries(CH.map(c => [c.k, { lo: Math.min(...c.vs), hi: Math.max(...c.vs) }]));
+const SCALE = Array.from({ length: 11 }, (_, i) => ({ top: pct(i / 10), w: i % 5 === 0 ? '12px' : '7px', lbl: i % 5 === 0 ? String(10 - i) : '' }));
+const GRAB = 12;
+const AMB = 'oklch(0.8 0.16 62)', AMB_GLOW = '0 0 6px oklch(0.72 0.18 55 / .8)';
+
+class Component extends DCLogic {
+  state = { tab: 'genre', rg: FULL, q: '', sort: 'count', fam: 2, mode: 'any', rec: [{ g: 2, out: false }, { g: 4, out: false }] };
+  down(k) {
+    return e => {
+      if (e.button === 2) return;
+      e.preventDefault();
+      const el = e.currentTarget, H = el.getBoundingClientRect().height;
+      const val = ev => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(1, 1 - (ev.clientY - r.top) / r.height)); };
+      const cur = this.state.rg[k], v0 = val(e);
+      const dHi = Math.abs(v0 - cur.hi) * H, dLo = Math.abs(v0 - cur.lo) * H;
+      let which = dHi < dLo ? 'hi' : 'lo';
+      if (dHi > GRAB && dLo > GRAB && v0 > cur.lo && v0 < cur.hi) which = 'move';
+      const upd = ev => {
+        const v = val(ev);
+        this.setState(s => {
+          let c = { ...s.rg[k] };
+          if (which === 'move') { const w = cur.hi - cur.lo, lo = Math.max(0, Math.min(1 - w, cur.lo + v - v0)); c = { lo, hi: lo + w }; }
+          else if (which === 'hi') c.hi = Math.max(v, c.lo); else c.lo = Math.min(v, c.hi);
+          return { rg: { ...s.rg, [k]: c } };
+        });
+      };
+      const up = () => { window.removeEventListener('pointermove', upd); window.removeEventListener('pointerup', up); };
+      if (which !== 'move') upd(e);
+      window.addEventListener('pointermove', upd);
+      window.addEventListener('pointerup', up);
+    };
+  }
+  renderVals() {
+    const st = this.state, { T, cnt } = LIB, rec = st.rec, mode = st.mode;
+    const q = st.q.toLowerCase().trim();
+    const set = r => this.setState({ rec: r });
+    const inRec = g => rec.some(r => r.g === g);
+    // Tabs
+    const tabs = ['sound', 'genre'].map(t => { const on = st.tab === t; return { label: t.toUpperCase(), go: () => this.setState({ tab: t }), bg: on ? 'linear-gradient(180deg,#e3dccf,#ece6db)' : 'linear-gradient(180deg,#fbf8f2,#ddd5c7)', sh: on ? 'inset 0 2px 4px rgba(60,40,20,.32)' : 'inset 0 1px 0 #fff,0 2px 3px rgba(60,40,20,.3)', ty: on ? 'translateY(1px)' : 'none', led: on ? AMB : '#bcb2a0', ledSh: on ? '0 0 6px oklch(0.75 0.18 55)' : 'none' }; });
+    // SOUND faders
+    const inR = (v, r) => v >= r.lo - .005 && v <= r.hi + .005;
+    const ch = CH.map(c => { const { lo, hi } = st.rg[c.k]; return { name: c.name, val: rng(c.fmt(lo), c.fmt(hi)), loW: c.lo, hiW: c.hi, scale: SCALE, bandTop: pct(1 - hi), bandH: pct(hi - lo), hiCapM: `calc(${pct(1 - hi)} - 12px)`, loCapM: `calc(${pct(1 - lo)} - 12px)`, ticks: c.vs.map(v => ({ top: pct(1 - v), bg: inR(v, st.rg[c.k]) ? 'rgba(31,28,24,.85)' : 'rgba(31,28,24,.3)' })), down: this.down(c.k) }; });
+    // GENRE: match logic — KEEP genres (ANY/ALL), DROP genres always exclude
+    const keepG = rec.filter(r => !r.out).map(r => r.g), dropG = rec.filter(r => r.out).map(r => r.g);
+    const pass = t => (!keepG.length || (mode === 'any' ? keepG.some(g => t.includes(g)) : keepG.every(g => t.includes(g)))) && !dropG.some(g => t.includes(g));
+    const n = T.filter(pass).length;
+    // Family column
+    const fams = FAM.map(([name], i) => { const gs = G.map((_, g) => g).filter(g => cnt[g] > 0 && famOf(g) === i); const on = !q && i === st.fam; return { name, n: gs.length + '', picked: gs.some(inRec) ? '●' : '', go: () => this.setState({ fam: i, q: '' }), bg: on ? '#1f1c18' : 'transparent', col: on ? '#efe9df' : '#1f1c18', sub: on ? '#b9af9c' : '#8f8677' }; });
+    // Genre list: search spans all families; otherwise current family
+    const idx = G.map((_, g) => g).filter(g => cnt[g] > 0 && (q ? G[g].includes(q) : famOf(g) === st.fam));
+    idx.sort(st.sort === 'count' ? (a, b) => cnt[b] - cnt[a] : (a, b) => G[a].localeCompare(G[b]));
+    const list = idx.map(g => { const on = inRec(g); return { name: G[g], cnt: cnt[g], add: () => set(on ? rec.filter(r => r.g !== g) : [...rec, { g, out: false }]), btn: on ? '✓' : '+', btnBg: on ? '#1f1c18' : 'transparent', btnCol: on ? '#efe9df' : '#1f1c18', btnSh: on ? 'none' : 'inset 0 0 0 1px #cfc6b6', rowBg: on ? '#e9e2d6' : 'transparent' }; });
+    const sorts = [['count', 'MOST TRACKS'], ['az', 'A–Z']].map(([k, l]) => { const on = st.sort === k; return { label: l, go: () => this.setState({ sort: k }), col: on ? '#1f1c18' : '#8f8677', deco: on ? 'underline' : 'none' }; });
+    // Recipe bins
+    const item = (r, j) => ({ name: G[r.g], cnt: cnt[r.g] + ' trk', nameCol: r.out ? '#a89c8a' : '#e8e2d6', moveLbl: r.out ? '↑ KEEP' : '↓ DROP', move: () => set(rec.map((y, i) => i === j ? { ...y, out: !y.out } : y)), drop: () => set(rec.filter((_, i) => i !== j)) });
+    const keeps = rec.map(item).filter((_, j) => !rec[j].out), drops = rec.map(item).filter((_, j) => rec[j].out);
+    return {
+      tabs, isSound: st.tab === 'sound', isGenre: st.tab === 'genre', ch,
+      fams, list, sorts, q: st.q, onQ: e => this.setState({ q: e.target.value }), noHits: !idx.length,
+      listHead: q ? 'RESULTS FOR “' + q.toUpperCase() + '”' : FAM[st.fam][0].toUpperCase(),
+      keeps, drops, noKeep: !keeps.length, noDrop: !drops.length,
+      modeWord: mode === 'any' ? 'ANY' : 'ALL', modeTog: () => this.setState({ mode: mode === 'any' ? 'all' : 'any' }),
+      n, clear: () => set([])
+    };
+  }
+}
+</script>
+</body>
+</html>

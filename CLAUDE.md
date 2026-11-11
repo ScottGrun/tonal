@@ -11,6 +11,7 @@ Vite + React 19 + TypeScript SPA, no backend. Zustand, TanStack Virtual, react-r
 - `src/domain/` pure functions, no React, no I/O, unit tested. `types.ts` is the shared contract.
 - `src/spotify/` PKCE auth + Web API client. Only place that calls `fetch` on Spotify.
 - `src/features/` audio-feature source behind `FeatureProvider`, with IndexedDB cache.
+- `src/genres/` artist-genre source (`getGenres`) with IndexedDB cache; calls `spotify/api.ts` only.
 - `src/player/` Web Playback SDK wrapper + its own Zustand store (`usePlayer`), separate from `state/store.ts`. SDK typings in `spotify-sdk.d.ts`.
 - `src/state/store.ts` Zustand store; composes spotify + features + domain.
 - `src/ui/` React components and CSS Modules.
@@ -35,7 +36,18 @@ createPlaylist(name: string, uris: string[]): Promise<{ id: string; url: string 
 getFeatures(tracks: RawTrack[], opts?: { onProgress?: (p: LoadProgress) => void; signal?: AbortSignal }): Promise<Map<string, AudioFeatures>>
   // phase 1: cache (IndexedDB) then catalogue in batches; phase 2: gap-fill misses (features/gapFill.ts); still-missing ids are absent
 
+// spotify/api.ts (genres)
+getArtistGenres(ids: string[], onProgress?, signal?): Promise<Map<string, string[]>> // batch /artists?ids= (50), falls back to per-artist on 403/404/410
+
+// genres/index.ts
+getGenres(tracks: RawTrack[], opts?: { onProgress?: (p: LoadProgress) => void; signal?: AbortSignal }): Promise<Map<string, string[]>>
+  // keyed by artist id; never rejects (failure => tracks just have no genres)
+
 // domain
+attachGenres(tracks: Track[], raw: RawTrack[], byArtist: Map<string, string[]>): Track[]
+familyOf(genre: string): string                   // one of GENRE_FAMILIES, "Other" if unmatched
+genreIndex(tracks: Track[]): GenreStat[]          // {name, family, count}, count desc
+passesGenre(t: Track, f: GenreFilter): boolean    // (keep empty OR any/all keep) AND no drop genre
 normalize(f: AudioFeatures): Record<Channel, number>
 toCamelot(key: number, mode: number): Camelot | null
 attachFeatures(raw: RawTrack[], features: Map<string, AudioFeatures>): Track[]
@@ -56,6 +68,9 @@ partitionByPassing(sorted: Track[], passing: Set<string>): Track[] // passing fi
 
 - Gap-fill: tracks the ReccoBeats catalogue lacks get a Deezer 30s preview (ISRC from Spotify, else plain artist+title search with strict normalised title/artist/duration match), POSTed (multipart field `audioFile`) to ReccoBeats `/v1/analysis/audio-features`. Analysis has no key/mode (stored as key -1, mode 0); tempo is less reliable (octave errors). Paced ~1 req/1.5 s to stay under ReccoBeats' limit (~15 req/20 s, then 429 "retry after N seconds"). Results cached like catalogue (`source: 'analysis'`); definitive misses cached 7 days (`tonal:gapmiss:v1:`); transient failures never cached. Load UI phase `analysis` has "Skip the rest" (AbortSignal).
 - Proxy: only Deezer's API lacks CORS. `GET /api/deezer/isrc/<ISRC>` and `GET /api/deezer/search?q=&limit=`, strict allowlist; logic in `functions/_lib/deezerProxy.ts`, served by `functions/api/deezer/[[path]].ts` (Cloudflare Pages) and a Vite dev plugin. Preview MP3s (dzcdn.net, ACAO *) and ReccoBeats analysis are called directly from the browser.
+- Genres: Spotify artist `genres` (lowercase strings; many artists have none). `/artists?ids=` batch of 50, with automatic per-artist fallback (concurrency 4, remembered for the session) if the batch endpoint returns 403/404/410. Cache `tonal:genre:v1:<artistId>` = `{genres, at}`; 30 day TTL, 7 days when empty. A track's genres are the deduped union over its artists. Genre failures never fail a playlist load. Filter: `genreFilter {keep, drop, mode}` in the store; a track passes when (keep empty OR any/all keep genres) AND no drop genre, and must also pass the sound faders. Families (`GENRE_FAMILIES`) are a curated first-match keyword map in `domain/genres.ts`, not Spotify data.
+
+- Filter panel: `TuneSection` is a SOUND / GENRE tab tray (default SOUND; tab is local UI state, both filters live in the store). Genre UI is `src/ui/GenrePanel.tsx` per `docs/design/genre/README.md`, with two product overrides: no cream panel box (sits on the page background like the faders), and a dark-theme variant via local custom properties.
 
 ## Commands
 `npm run dev` · `npm run build` (typecheck + build) · `npx vitest run` · `npm run deploy` (build + `wrangler pages deploy` to Cloudflare Pages project `tonal`, production branch `main`; uploads `functions/` too; needs `wrangler login` once and `.env` for `VITE_SPOTIFY_CLIENT_ID`)

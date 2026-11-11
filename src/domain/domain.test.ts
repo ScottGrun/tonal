@@ -9,7 +9,7 @@ const F: AudioFeatures = {
   tempo: 120, key: 9, mode: 0, energy: 0.8, danceability: 0.7, valence: 0.4,
   acousticness: 0.1, loudness: -8, instrumentalness: 0.2,
 };
-const raw = (id: string): RawTrack => ({ id, uri: 'u:' + id, title: id, artists: ['a'], albumArt: null, durationMs: 1000, isrc: null });
+const raw = (id: string): RawTrack => ({ id, uri: 'u:' + id, title: id, artists: ['a'], artistIds: ['a1'], albumArt: null, durationMs: 1000, isrc: null });
 const mk = (id: string, f: Partial<AudioFeatures> | null): Track =>
   attachFeatures([raw(id)], new Map(f ? [[id, { ...F, ...f }]] : []))[0];
 

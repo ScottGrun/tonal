@@ -2,11 +2,12 @@ import { create } from 'zustand';
 import { logout } from '../spotify/auth';
 import { createPlaylist, getAllPlaylists, getAllPlaylistTracks, getMe } from '../spotify/api';
 import { getFeatures } from '../features';
+import { getGenres } from '../genres';
 import { usePlayer } from '../player/store';
 import {
-  attachFeatures, DEFAULT_SCALE, extents, partitionByPassing, passes, filterBySearch, rangesFromSimilar, scaleFor, similarityMap, sortTracks,
+  attachFeatures, attachGenres, DEFAULT_SCALE, EMPTY_GENRE_FILTER, extents, genreIndex, partitionByPassing, passes, passesGenre, filterBySearch, rangesFromSimilar, scaleFor, similarityMap, sortTracks,
 } from '../domain';
-import type { Channel, LoadProgress, PlaylistSummary, Range, Ranges, Scale, SortKey, Track } from '../domain';
+import type { Channel, GenreFilter, GenreMode, GenreStat, LoadProgress, PlaylistSummary, Range, Ranges, Scale, SortKey, Track } from '../domain';
 
 
 const LAST_KEY = 'tonal.lastPlaylistId';
@@ -46,6 +47,8 @@ export interface TonalState {
   referenceTrackId: string | null;
   sortKey: SortKey;
   excluded: Set<string>;
+  /** Genre filter (keep/drop lists of lowercase genre names). Combined with the sound faders. */
+  genreFilter: GenreFilter;
   newPlaylistName: string;
   saveStatus: 'idle' | 'saving' | 'saved' | 'error';
   savedPlaylistUrl: string | null;
@@ -64,7 +67,15 @@ export interface TonalState {
   /** View filter on the table only; never affects faders or what gets saved. */
   searchQuery: string;
   setSearch: (q: string) => void;
+  filterTab: 'sound' | 'genre';
+  setFilterTab: (tab: 'sound' | 'genre') => void;
   toggleExcluded: (trackId: string) => void;
+  /** Adds to keep unless already in keep or drop. */
+  addGenre: (name: string) => void;
+  removeGenre: (name: string) => void;
+  moveGenre: (name: string, to: 'keep' | 'drop') => void;
+  setGenreMode: (mode: GenreMode) => void;
+  clearGenres: () => void;
   setNewPlaylistName: (name: string) => void;
   save: () => Promise<void>;
   signOut: () => void;
@@ -86,7 +97,9 @@ const initial = {
   referenceTrackId: null,
   sortKey: 'index' as SortKey,
   searchQuery: '',
+  filterTab: 'sound' as 'sound' | 'genre',
   excluded: new Set<string>(),
+  genreFilter: EMPTY_GENRE_FILTER,
   newPlaylistName: '',
   saveStatus: 'idle' as const,
   savedPlaylistUrl: null,
@@ -134,8 +147,10 @@ export const useStore = create<TonalState>()((set, get) => ({
       playlistExtents: null,
       referenceTrackId: null,
       excluded: new Set(),
+      genreFilter: EMPTY_GENRE_FILTER,
       sortKey: 'index',
       searchQuery: '',
+      filterTab: 'sound',
       newPlaylistName: source ? `${source.name} (tuned)` : '',
       saveStatus: 'idle',
       savedPlaylistUrl: null,
@@ -164,6 +179,14 @@ export const useStore = create<TonalState>()((set, get) => ({
         },
       );
       if (token !== loadToken) return;
+      // Genres first: a handful of batched calls, so they are never stuck behind the slow analysis phase.
+      set({ loadProgress: { phase: 'genres', done: 0, total: 0 } });
+      const genres = await getGenres(raw, {
+        onProgress: (p) => {
+          if (token === loadToken) set({ loadProgress: p });
+        },
+      });
+      if (token !== loadToken) return;
       set({ loadProgress: { phase: 'features', done: 0, total: raw.length } });
       gapAbort = new AbortController();
       const feats = await getFeatures(raw, {
@@ -174,7 +197,7 @@ export const useStore = create<TonalState>()((set, get) => ({
       });
       if (token !== loadToken) return;
       const scale = scaleFor(feats.values());
-      const tracks = attachFeatures(raw, feats, scale);
+      const tracks = attachGenres(attachFeatures(raw, feats, scale), raw, genres);
       const ext = extents(tracks);
       setLastPlaylistId(id);
       set({
@@ -208,11 +231,16 @@ export const useStore = create<TonalState>()((set, get) => ({
     set({ searchQuery });
   },
 
+  setFilterTab(filterTab) {
+    set({ filterTab });
+  },
+
   resetRanges() {
     const { playlistExtents } = get();
     set((s) => ({
       ...(playlistExtents ? { ranges: playlistExtents } : {}),
       referenceTrackId: null,
+      genreFilter: EMPTY_GENRE_FILTER,
       sortKey: s.sortKey === 'match' ? 'index' : s.sortKey,
     }));
   },
@@ -238,6 +266,34 @@ export const useStore = create<TonalState>()((set, get) => ({
     set({ excluded: next });
   },
 
+  addGenre(name) {
+    const f = get().genreFilter;
+    if (f.keep.includes(name) || f.drop.includes(name)) return;
+    set({ genreFilter: { ...f, keep: [...f.keep, name] } });
+  },
+
+  removeGenre(name) {
+    const f = get().genreFilter;
+    set({ genreFilter: { ...f, keep: f.keep.filter((g) => g !== name), drop: f.drop.filter((g) => g !== name) } });
+  },
+
+  moveGenre(name, to) {
+    const f = get().genreFilter;
+    if (!f.keep.includes(name) && !f.drop.includes(name)) return;
+    const keep = f.keep.filter((g) => g !== name);
+    const drop = f.drop.filter((g) => g !== name);
+    (to === 'keep' ? keep : drop).push(name);
+    set({ genreFilter: { ...f, keep, drop } });
+  },
+
+  setGenreMode(mode) {
+    set({ genreFilter: { ...get().genreFilter, mode } });
+  },
+
+  clearGenres() {
+    set({ genreFilter: EMPTY_GENRE_FILTER });
+  },
+
   setNewPlaylistName(name) {
     set({ newPlaylistName: name });
   },
@@ -248,7 +304,7 @@ export const useStore = create<TonalState>()((set, get) => ({
     const token = loadToken;
     set({ saveStatus: 'saving', error: null });
     try {
-      const matching = getMatching(s.tracks, s.sortKey, s.referenceTrackId, s.ranges, s.excluded);
+      const matching = getMatching(s.tracks, s.sortKey, s.referenceTrackId, s.ranges, s.excluded, s.genreFilter);
       const name = s.newPlaylistName.trim() || 'TONAL playlist';
       const res = await createPlaylist(name, matching.map((t) => t.uri));
       if (token !== loadToken) return;
@@ -295,12 +351,12 @@ export interface PassingInfo {
   durationMs: number;
 }
 
-const getPassing = memo((tracks: Track[], ranges: Ranges | null, excluded: Set<string>): PassingInfo => {
+const getPassing = memo((tracks: Track[], ranges: Ranges | null, excluded: Set<string>, genre: GenreFilter): PassingInfo => {
   const ids = new Set<string>();
   let durationMs = 0;
   if (ranges) {
     for (const t of tracks) {
-      if (passes(t, ranges, excluded)) {
+      if (passes(t, ranges, excluded) && passesGenre(t, genre)) {
         ids.add(t.id);
         durationMs += t.durationMs;
       }
@@ -314,9 +370,9 @@ const getSorted = memo((tracks: Track[], sortKey: SortKey, refId: string | null,
   partitionByPassing(getBaseSorted(tracks, sortKey, refId), passing.ids));
 
 const getMatching = (
-  tracks: Track[], sortKey: SortKey, refId: string | null, ranges: Ranges | null, excluded: Set<string>,
+  tracks: Track[], sortKey: SortKey, refId: string | null, ranges: Ranges | null, excluded: Set<string>, genre: GenreFilter,
 ): Track[] => {
-  const passing = getPassing(tracks, ranges, excluded);
+  const passing = getPassing(tracks, ranges, excluded, genre);
   return getSorted(tracks, sortKey, refId, passing).slice(0, passing.count);
 };
 
@@ -341,19 +397,19 @@ export const useSortedTracks = (): Track[] =>
 
 /** Passing ids, count and total duration (ms). Recomputes only when tracks/ranges/excluded change. */
 export const usePassing = (): PassingInfo =>
-  getPassing(useStore((s) => s.tracks), useStore((s) => s.ranges), useStore((s) => s.excluded));
+  getPassing(useStore((s) => s.tracks), useStore((s) => s.ranges), useStore((s) => s.excluded), useStore((s) => s.genreFilter));
 
 /** Passing tracks in current sorted order (for the banner collage and save). */
 export const useMatchingTracks = (): Track[] =>
   getMatchingMemo(
     useStore((s) => s.tracks), useStore((s) => s.sortKey), useStore((s) => s.referenceTrackId),
-    useStore((s) => s.ranges), useStore((s) => s.excluded),
+    useStore((s) => s.ranges), useStore((s) => s.excluded), useStore((s) => s.genreFilter),
   );
 
 /** Rows as shown in the table (sorted, search-filtered). Non-hook form for the player queue. */
 export const getVisibleTracks = (): Track[] => {
   const s = useStore.getState();
-  return getFiltered(getSorted(s.tracks, s.sortKey, s.referenceTrackId, getPassing(s.tracks, s.ranges, s.excluded)), s.searchQuery);
+  return getFiltered(getSorted(s.tracks, s.sortKey, s.referenceTrackId, getPassing(s.tracks, s.ranges, s.excluded, s.genreFilter)), s.searchQuery);
 };
 
 /** Sorted tracks with the search filter applied (table rows). */
@@ -361,3 +417,18 @@ export const useVisibleTracks = (): Track[] => {
   const sorted = useSortedTracks();
   return getFiltered(sorted, useStore((s) => s.searchQuery));
 };
+
+const getGenreIndex = memo((tracks: Track[]): GenreStat[] => genreIndex(tracks));
+
+/** Every genre present in the playlist with its family and track count (count desc). */
+export const useGenreIndex = (): GenreStat[] => getGenreIndex(useStore((s) => s.tracks));
+
+const getGenreMatchCount = memo((tracks: Track[], f: GenreFilter): number => {
+  let n = 0;
+  for (const t of tracks) if (t.features && passesGenre(t, f)) n++;
+  return n;
+});
+
+/** Tracks (with sound data) passing the genre filter alone, ignoring faders and exclusions. */
+export const useGenreMatchCount = (): number =>
+  getGenreMatchCount(useStore((s) => s.tracks), useStore((s) => s.genreFilter));

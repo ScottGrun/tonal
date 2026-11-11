@@ -6,7 +6,7 @@ import {
 } from './gapFillCore';
 
 const track = (o: Partial<RawTrack> = {}): RawTrack => ({
-  id: 'x', uri: 'u', title: 'Mr. Brightside', artists: ['The Killers'], albumArt: null, durationMs: 222200, isrc: null, ...o,
+  id: 'x', uri: 'u', title: 'Mr. Brightside', artists: ['The Killers'], artistIds: ['k1'], albumArt: null, durationMs: 222200, isrc: null, ...o,
 });
 
 describe('normalisation', () => {

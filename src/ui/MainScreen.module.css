@@ -30,8 +30,10 @@
 }
 
 /* Tablet widths: the tune screen's faders wrap to two rows (TuneSection) so it no longer fits the viewport;
-   let the page scroll and give the table its fixed-height body back (TrackTable.module.css). */
-@media (max-width: 1100px) {
+   let the page scroll and give the table its fixed-height body back (TrackTable.module.css).
+   Same for windows under 1000px tall: with the tab tray and the 400px genre panel the table would be
+   squeezed to nothing, so the page scrolls instead. */
+@media (max-width: 1100px), (max-height: 999px) {
   .tuning {
     height: auto;
     display: block;

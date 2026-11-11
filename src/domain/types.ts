@@ -38,6 +38,8 @@ export interface RawTrack {
   uri: string;
   title: string;
   artists: string[];
+  /** Spotify artist ids, parallel to `artists` (null ids skipped, so may be shorter). */
+  artistIds: string[];
   albumArt: string | null;
   durationMs: number;
   /** Spotify external_ids.isrc; null when Spotify omits it. */
@@ -49,6 +51,8 @@ export interface Track extends RawTrack {
   features: AudioFeatures | null;
   norm: Record<Channel, number> | null; // each 0-1, clamped
   camelot: Camelot | null;
+  /** Deduped union of the artists' Spotify genres, lowercase; [] if none. */
+  genres: string[];
 }
 
 export interface PlaylistSummary {
@@ -67,7 +71,14 @@ export type Ranges = Record<Channel, Range>;
 export type SortKey = 'match' | 'index' | Channel;
 
 export interface LoadProgress {
-  phase: 'tracks' | 'features' | 'analysis';
+  phase: 'tracks' | 'features' | 'analysis' | 'genres';
   done: number;
   total: number;
+}
+
+export type GenreMode = 'any' | 'all';
+export interface GenreFilter {
+  keep: string[];
+  drop: string[];
+  mode: GenreMode;
 }
