@@ -73,5 +73,5 @@ partitionByPassing(sorted: Track[], passing: Set<string>): Track[] // passing fi
 - Filter panel: `TuneSection` is a SOUND / GENRE tab tray (default SOUND; tab is local UI state, both filters live in the store). Genre UI is `src/ui/GenrePanel.tsx` per `docs/design/genre/README.md`, with two product overrides: no cream panel box (sits on the page background like the faders), and a dark-theme variant via local custom properties.
 
 ## Commands
-`npm run dev` · `npm run build` (typecheck + build) · `npx vitest run` · `npm run deploy` (build + `wrangler pages deploy` to Cloudflare Pages project `tonal`, production branch `main`; uploads `functions/` too; needs `wrangler login` once and `.env` for `VITE_SPOTIFY_CLIENT_ID`)
+`npm run dev` · `npm run build` (typecheck + build) · `npx vitest run` · `npm run deploy` (build + `wrangler pages deploy` to Cloudflare Pages project `scotts-projects-tonal` (https://scotts-projects-tonal.pages.dev), production branch `main`; uploads `functions/` too; needs `wrangler login` once and `.env` for `VITE_SPOTIFY_CLIENT_ID`)
 · dev mock UI (no auth/network): `/dev/mock?n=300&player=1`
