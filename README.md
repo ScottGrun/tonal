@@ -2,7 +2,11 @@
 
 A Spotify playlist sound tuner. Sign in with Spotify, open one of your playlists, narrow it down by how the tracks sound and what genre they are, and save the result as a new playlist. Your original playlist is never changed.
 
-Live: https://tonal-9ay.pages.dev
+> **Why there's no public hosted version.** Spotify's recent Web API changes make it impractical to open a hosted app like this to everyone. New apps start in Development Mode, where only a small allowlist of users the owner adds by hand can sign in, and Spotify now only grants wider access to established businesses. So the live site below only works for allowlisted accounts.
+>
+> **But you can run it yourself.** Clone the repo, create your own free Spotify developer app, put its client ID in `.env`, and it works for your account in a few minutes. See [Running it yourself](#running-it-yourself).
+
+Live (allowlisted accounts only): https://tonal-9ay.pages.dev
 
 ![TONAL tune screen](docs/screenshot.png)
 
