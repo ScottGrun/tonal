@@ -58,6 +58,8 @@ export interface TonalState {
   /** Loads user and playlists; resolves to the last-opened playlist id if it still exists, else null. */
   init: () => Promise<string | null>;
   openPlaylist: (id: string) => Promise<void>;
+  /** Back to the playlist grid: cancels any load and drops the loaded playlist. */
+  closePlaylist: () => void;
   /** Stop analysing tracks missing sound data and continue with what has been gathered. */
   skipGapFill: () => void;
   setRange: (channel: Channel, range: Range) => void;
@@ -69,6 +71,9 @@ export interface TonalState {
   setSearch: (q: string) => void;
   filterTab: 'sound' | 'genre';
   setFilterTab: (tab: 'sound' | 'genre') => void;
+  /** Refine: each tab filters only the tracks the other tab kept; the rest are hidden. */
+  refine: boolean;
+  setRefine: (v: boolean) => void;
   toggleExcluded: (trackId: string) => void;
   /** Adds to keep unless already in keep or drop. */
   addGenre: (name: string) => void;
@@ -79,6 +84,14 @@ export interface TonalState {
   setNewPlaylistName: (name: string) => void;
   save: () => Promise<void>;
   signOut: () => void;
+}
+
+function readRefine(): boolean {
+  try {
+    return localStorage.getItem('tonal:refine') === '1';
+  } catch {
+    return false;
+  }
 }
 
 const initial = {
@@ -98,6 +111,7 @@ const initial = {
   sortKey: 'index' as SortKey,
   searchQuery: '',
   filterTab: 'sound' as 'sound' | 'genre',
+  refine: readRefine(),
   excluded: new Set<string>(),
   genreFilter: EMPTY_GENRE_FILTER,
   newPlaylistName: '',
@@ -106,7 +120,7 @@ const initial = {
   savedSignature: null,
 };
 
-const LOAD_ART_CAP = 400; // enough to fill a full-screen loading wall; strings only, cheap
+const LOAD_ART_CAP = 1500; // enough unique covers for a full-screen wall of small tiles; strings only, cheap
 let loadToken = 0;
 /** Content key of a genre recipe, so "changed since the faders were last fitted" ignores no-op edits. */
 const genreKey = (f: GenreFilter) => `${f.mode}|${[...f.keep].sort().join(',')}|${[...f.drop].sort().join(',')}`;
@@ -128,8 +142,7 @@ export const useStore = create<TonalState>()((set, get) => ({
     try {
       const [user, playlists] = await Promise.all([getMe(), getAllPlaylists()]);
       set({ user, playlists, playlistsStatus: 'ready' });
-      const last = getLastPlaylistId();
-      return last && playlists.some((p) => p.id === last) ? last : null;
+      return null; // the URL decides which playlist (if any) to open
     } catch (e) {
       set({ playlistsStatus: 'error', error: msg(e) });
       return null;
@@ -237,6 +250,15 @@ export const useStore = create<TonalState>()((set, get) => ({
     set({ searchQuery });
   },
 
+  setRefine(refine) {
+    try {
+      localStorage.setItem('tonal:refine', refine ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+    set({ refine });
+  },
+
   setFilterTab(filterTab) {
     const s = get();
     // Back to SOUND after the genre recipe changed: fit the faders to the songs the recipe leaves,
@@ -342,6 +364,12 @@ export const useStore = create<TonalState>()((set, get) => ({
     }
   },
 
+  closePlaylist() {
+    loadToken++;
+    gapAbort?.abort();
+    set({ activePlaylistId: null, loadStatus: 'idle', loadProgress: null, loadArt: [], tracks: [], ranges: null, playlistExtents: null, error: null });
+  },
+
   signOut() {
     loadToken++;
     usePlayer.getState().shutdown();
@@ -433,22 +461,55 @@ export const useMatchingTracks = (): Track[] =>
     useStore((s) => s.ranges), useStore((s) => s.excluded), useStore((s) => s.genreFilter),
   );
 
+/**
+ * Refine mode: the inactive tab's filter is the "base"; tracks failing it are out of scope.
+ * Returns the in-scope tracks (the input array itself when refine is off). Only the inputs the
+ * active base depends on are passed through, so unrelated edits keep the same reference.
+ */
+const getScope = memo((tracks: Track[], refine: boolean, tab: 'sound' | 'genre', ranges: Ranges | null, genre: GenreFilter): Track[] => {
+  if (!refine) return tracks;
+  if (tab === 'sound') return tracks.filter((t) => passesGenre(t, genre));
+  return ranges ? tracks.filter((t) => passes(t, ranges, NO_EXCLUDED)) : tracks;
+});
+const NO_EXCLUDED = new Set<string>();
+const scopeArgs = (s: TonalState) =>
+  [s.tracks, s.refine, s.filterTab, s.refine && s.filterTab === 'genre' ? s.ranges : null, s.refine && s.filterTab === 'sound' ? s.genreFilter : EMPTY_GENRE_FILTER] as const;
+
+/** Tracks the active tab's filter operates on: all tracks, or (refine) those kept by the other tab. */
+export const useScopeTracks = (): Track[] => {
+  const tracks = useStore((s) => s.tracks);
+  const refine = useStore((s) => s.refine);
+  const tab = useStore((s) => s.filterTab);
+  const ranges = useStore((s) => (s.refine && s.filterTab === 'genre' ? s.ranges : null));
+  const genre = useStore((s) => (s.refine && s.filterTab === 'sound' ? s.genreFilter : EMPTY_GENRE_FILTER));
+  return getScope(tracks, refine, tab, ranges, genre);
+};
+
+const getScoped = memo((sorted: Track[], all: Track[], scope: Track[]): Track[] => {
+  if (scope === all) return sorted;
+  const ids = new Set(scope.map((t) => t.id));
+  return sorted.filter((t) => ids.has(t.id));
+});
+
 /** Rows as shown in the table (sorted, search-filtered). Non-hook form for the player queue. */
 export const getVisibleTracks = (): Track[] => {
   const s = useStore.getState();
-  return getFiltered(getSorted(s.tracks, s.sortKey, s.referenceTrackId, getPassing(s.tracks, s.ranges, s.excluded, s.genreFilter)), s.searchQuery);
+  const sorted = getSorted(s.tracks, s.sortKey, s.referenceTrackId, getPassing(s.tracks, s.ranges, s.excluded, s.genreFilter));
+  return getFiltered(getScoped(sorted, s.tracks, getScope(...scopeArgs(s))), s.searchQuery);
 };
 
 /** Sorted tracks with the search filter applied (table rows). */
 export const useVisibleTracks = (): Track[] => {
   const sorted = useSortedTracks();
-  return getFiltered(sorted, useStore((s) => s.searchQuery));
+  const all = useStore((s) => s.tracks);
+  const scope = useScopeTracks();
+  return getFiltered(getScoped(sorted, all, scope), useStore((s) => s.searchQuery));
 };
 
 const getGenreIndex = memo((tracks: Track[]): GenreStat[] => genreIndex(tracks));
 
 /** Every genre present in the playlist with its family and track count (count desc). */
-export const useGenreIndex = (): GenreStat[] => getGenreIndex(useStore((s) => s.tracks));
+export const useGenreIndex = (): GenreStat[] => getGenreIndex(useScopeTracks());
 
 const getGenreMatchCount = memo((tracks: Track[], f: GenreFilter): number => {
   let n = 0;
@@ -458,4 +519,4 @@ const getGenreMatchCount = memo((tracks: Track[], f: GenreFilter): number => {
 
 /** Tracks (with sound data) passing the genre filter alone, ignoring faders and exclusions. */
 export const useGenreMatchCount = (): number =>
-  getGenreMatchCount(useStore((s) => s.tracks), useStore((s) => s.genreFilter));
+  getGenreMatchCount(useScopeTracks(), useStore((s) => s.genreFilter));

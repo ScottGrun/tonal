@@ -14,6 +14,8 @@ export default function TuneSection() {
   const resetRanges = useStore((st) => st.resetRanges);
   const tab = useStore((st) => st.filterTab);
   const setTab = useStore((st) => st.setFilterTab);
+  const refine = useStore((st) => st.refine);
+  const setRefine = useStore((st) => st.setRefine);
   const keys = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const onKey = (e: KeyboardEvent) => {
@@ -52,6 +54,15 @@ export default function TuneSection() {
               {t.label}
             </button>
           ))}
+          <button
+            type="button"
+            className={s.refine}
+            aria-pressed={refine}
+            title="Each tab filters only the tracks the other tab kept; the rest are hidden"
+            onClick={() => setRefine(!refine)}
+          >
+            REFINE
+          </button>
         </div>
         <button className={s.reset} onClick={resetRanges}>
           Reset to full playlist

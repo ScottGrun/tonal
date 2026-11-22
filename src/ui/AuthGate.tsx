@@ -16,10 +16,7 @@ export default function AuthGate({ children, requireTracks }: { children: ReactN
     if (!loggedIn) return;
     const st = useStore.getState();
     if (st.playlistsStatus !== 'idle') return;
-    void st.init().then((id) => {
-      const cur = useStore.getState();
-      if (id && cur.activePlaylistId === null) void cur.openPlaylist(id);
-    });
+    void st.init(); // MainScreen opens the playlist named in the URL, if any
   }, [loggedIn]);
 
   if (!loggedIn) return <LoginScreen />;

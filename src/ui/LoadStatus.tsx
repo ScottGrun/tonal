@@ -5,7 +5,8 @@ import s from './Screens.module.css';
 const num = (n: number) => n.toLocaleString('en-US');
 
 /** Album covers fading in as pages arrive. Only this component subscribes to the art list. */
-const TILE = 56;
+const MIN_TILE = 56;
+const MAX_TILE = 220;
 const GAP = 10;
 
 /** Deterministic shuffle so covers land scattered across the wall, always in the same slots. */
@@ -20,61 +21,110 @@ function permutation(n: number): number[] {
   return p;
 }
 
-/** Wall size from the viewport, fixed for the life of the loading screen so nothing shifts. */
-function useWall() {
-  const [wall] = useState(() => {
-    const cols = Math.ceil(window.innerWidth / (TILE + GAP)) + 1;
-    const rows = Math.ceil(window.innerHeight / (TILE + GAP)) + 2;
-    return { cols, rows, order: permutation(cols * rows) };
-  });
-  return wall;
+/** Tracks per Spotify playlist-items page; the first page tells us how often covers repeat. */
+const FIRST_PAGE = 50;
+
+/**
+ * Wall size from the viewport, fixed for the life of the loading screen so nothing shifts. Tiles are as
+ * small as possible while the wall still has no more slots than the covers we expect (estimated from
+ * the first page's unique-album ratio), so small playlists get a few big tiles instead of repeats.
+ */
+function makeWall(expectedTracks: number, firstUnique: number) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const sample = Math.max(1, Math.min(FIRST_PAGE, expectedTracks || FIRST_PAGE));
+  const expectedCovers = Math.max(firstUnique, Math.round((firstUnique / sample) * Math.max(expectedTracks, sample)));
+  const dims = (tile: number) => ({ cols: Math.ceil(w / (tile + GAP)) + 1, rows: Math.ceil(h / (tile + GAP)) + 2 });
+  let tile = MIN_TILE;
+  while (tile < MAX_TILE) {
+    const { cols, rows } = dims(tile);
+    if (cols * rows <= expectedCovers) break;
+    tile += 4;
+  }
+  tile = Math.min(tile, MAX_TILE);
+  const { cols, rows } = dims(tile);
+  return { tile, cols, rows, order: permutation(cols * rows) };
 }
+
+type SlotState = { slots: (string | null)[]; dup: boolean[]; uses: Map<string, number>; placed: number };
 
 /**
  * Slot assignment that never moves a tile: each new unique cover takes an empty slot (in shuffled order),
- * or, once the wall is full, replaces a slot that only holds a repeat. Remaining empty slots are then
- * filled with repeats of covers we already have, so the wall is never patchy. Mutates `st` in place.
+ * or, once the wall is full, replaces a repeat (the most-repeated cover first). Remaining empty slots are
+ * then filled with the least-used covers, avoiding ones already in the same column, so repeats are rare
+ * and spread out. Mutates `st` in place.
  */
-function assignSlots(st: { slots: (string | null)[]; dup: boolean[]; placed: number }, art: string[], order: number[]) {
-  const { slots, dup } = st;
+function assignSlots(st: SlotState, art: string[], order: number[], rows: number) {
+  const { slots, dup, uses } = st;
+  const use = (url: string, d: number) => uses.set(url, (uses.get(url) ?? 0) + d);
   for (; st.placed < art.length; st.placed++) {
     const url = art[st.placed];
-    const empty = order.find((k) => slots[k] === null);
-    const target = empty ?? order.find((k) => dup[k]);
+    let target: number | undefined = order.find((k) => slots[k] === null);
+    if (target === undefined) {
+      let worst = 1;
+      for (const k of order) {
+        const n = dup[k] ? (uses.get(slots[k]!) ?? 0) : 0;
+        if (n > worst) {
+          worst = n;
+          target = k;
+        }
+      }
+    }
     if (target === undefined) break; // wall is full of unique covers
+    if (slots[target]) use(slots[target]!, -1);
     slots[target] = url;
     dup[target] = false;
+    use(url, 1);
   }
   if (!art.length) return;
-  let n = 0;
   for (const k of order) {
-    if (slots[k] === null) {
-      slots[k] = art[n++ % art.length];
-      dup[k] = true;
+    if (slots[k] !== null) continue;
+    const col = Math.floor(k / rows);
+    const inCol = new Set(slots.slice(col * rows, col * rows + rows));
+    let best: string | null = null;
+    let bestScore = Infinity;
+    for (const url of art) {
+      const score = (uses.get(url) ?? 0) * 2 + (inCol.has(url) ? 1000 : 0);
+      if (score < bestScore) {
+        bestScore = score;
+        best = url;
+        if (score === 0) break;
+      }
     }
+    slots[k] = best;
+    dup[k] = true;
+    use(best!, 1);
   }
 }
 
 /**
- * Full-screen wall of tiles behind the progress text. The wall size is fixed and tiles only ever change
- * image in place (with a fade), so nothing shifts. Only this component subscribes to the art list.
+ * Full-screen wall of tiles behind the progress text. The wall is sized once, when the first page of
+ * covers arrives, then tiles only ever change image in place (with a fade), so nothing shifts.
+ * Only this component subscribes to the art list.
  */
 function Waterfall() {
   const art = useStore((st) => st.loadArt);
-  const { cols, rows, order } = useWall();
-  const state = useRef<{ slots: (string | null)[]; dup: boolean[]; placed: number } | null>(null);
+  const expected = useStore((st) => st.playlists.find((p) => p.id === st.activePlaylistId)?.trackCount ?? 0);
+  if (!art.length) return <div className={s.waterfall} aria-hidden="true" />;
+  return <Wall art={art} expected={expected} />;
+}
+
+function Wall({ art, expected }: { art: string[]; expected: number }) {
+  const [{ tile, cols, rows, order }] = useState(() => makeWall(expected, art.length));
+  const state = useRef<SlotState | null>(null);
   const slotArt = useMemo(() => {
-    if (!state.current) state.current = { slots: Array(order.length).fill(null), dup: Array(order.length).fill(false), placed: 0 };
-    assignSlots(state.current, art, order);
+    if (!state.current)
+      state.current = { slots: Array(order.length).fill(null), dup: Array(order.length).fill(false), uses: new Map(), placed: 0 };
+    assignSlots(state.current, art, order, rows);
     return [...state.current.slots];
-  }, [art, order]);
+  }, [art, order, rows]);
   return (
-    <div className={s.waterfall} aria-hidden="true">
+    <div className={s.waterfall} aria-hidden="true" style={{ ['--tile' as string]: `${tile}px` }}>
       {Array.from({ length: cols }, (_, c) => (
         <div
           key={c}
           className={s.wfCol}
-          style={{ ['--c' as string]: c, ['--h' as string]: `${rows * (TILE + GAP)}px`, ['--dur' as string]: `${60 + (c % 3) * 12}s` }}
+          style={{ ['--c' as string]: c, ['--h' as string]: `${rows * (tile + GAP)}px`, ['--dur' as string]: `${60 + (c % 3) * 12}s` }}
         >
           {Array.from({ length: rows * 2 }, (_, i) => {
             const r = i % rows;
@@ -116,10 +166,7 @@ export function LoadStatusPanel() {
     const retry = () => {
       const st = useStore.getState();
       if (loadStatus === 'error' && activeId) void st.openPlaylist(activeId);
-      else
-        void st.init().then((id) => {
-          if (id) void useStore.getState().openPlaylist(id);
-        });
+      else void st.init();
     };
     return (
       <div className={`${s.panel} ${s.panelFill}`}>

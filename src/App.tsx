@@ -35,6 +35,14 @@ export default function App() {
         }
       />
       <Route
+        path="/playlist/:playlistId"
+        element={
+          <AuthGate>
+            <MainScreen />
+          </AuthGate>
+        }
+      />
+      <Route
         path="*"
         element={
           <AuthGate>

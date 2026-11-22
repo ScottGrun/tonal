@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from 'react';
 import { CHANNEL_LABELS, denormalize, rangeLabel, type Channel, type Track } from '../domain';
-import { useStore } from '../state/store';
+import { useScopeTracks, useStore } from '../state/store';
 import s from './Fader.module.css';
 import { useTheme } from './theme';
 
@@ -73,7 +73,7 @@ const Ticks = memo(function Ticks({ tracks, channel }: { tracks: Track[]; channe
 function Fader({ channel }: { channel: Channel }) {
   const lo = useStore((st) => st.ranges?.[channel].lo ?? 0);
   const hi = useStore((st) => st.ranges?.[channel].hi ?? 1);
-  const tracks = useStore((st) => st.tracks);
+  const tracks = useScopeTracks();
   const scale = useStore((st) => st.scale);
 
   const latest = useRef({ lo, hi });

@@ -87,6 +87,42 @@ button.card:focus-visible {
 }
 .skeleton {
   display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--panel) 0%, color-mix(in srgb, var(--panel), var(--text) 9%) 40%, var(--panel) 80%) 0 0 / 300% 100% var(--panel);
+  animation: shimmer 1.4s ease-in-out infinite;
+  animation-delay: inherit;
+}
+.skelLine {
+  height: 12px;
+  border-radius: 4px;
+  margin-top: 2px;
+}
+.skelShort {
+  width: 34%;
+  height: 9px;
+  margin-top: 4px;
+}
+.loadingDots {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .loadingDots {
+    animation: none;
+  }
 }
 .name {
   font-family: var(--font-ui);

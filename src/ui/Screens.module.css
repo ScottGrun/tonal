@@ -128,9 +128,9 @@
 .cover {
   flex: none;
   display: block;
-  width: 56px;
-  height: 56px;
-  border-radius: 6px;
+  width: var(--tile, 56px);
+  height: var(--tile, 56px);
+  border-radius: calc(var(--tile, 56px) * 0.1);
   overflow: hidden;
   background: var(--panel);
 }

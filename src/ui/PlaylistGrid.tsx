@@ -1,4 +1,5 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useStore } from '../state/store';
 import s from './PlaylistGrid.module.css';
 
@@ -13,7 +14,8 @@ export default function PlaylistGrid() {
   const playlists = useStore((st) => st.playlists);
   const status = useStore((st) => st.playlistsStatus);
   const error = useStore((st) => st.error);
-  const openPlaylist = useStore((st) => st.openPlaylist);
+  const navigate = useNavigate();
+  const openPlaylist = (id: string) => navigate(`/playlist/${id}`);
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
@@ -26,7 +28,7 @@ export default function PlaylistGrid() {
       setQuery('');
     } else if (e.key === 'Enter' && filtered.length > 0) {
       e.preventDefault();
-      void openPlaylist(filtered[0].id);
+      openPlaylist(filtered[0].id);
     }
   };
 
@@ -40,10 +42,12 @@ export default function PlaylistGrid() {
   let body;
   if (loading) {
     body = (
-      <div className={s.grid} aria-hidden="true">
+      <div className={s.grid} role="status" aria-busy="true" aria-label="Loading your playlists">
         {Array.from({ length: 18 }, (_, i) => (
-          <div key={i} className={s.card}>
+          <div key={i} className={s.card} aria-hidden="true" style={{ animationDelay: `${(i % 6) * 60}ms` }}>
             <span className={`${s.cover} ${s.skeleton}`} />
+            <span className={`${s.skeleton} ${s.skelLine}`} style={{ width: `${55 + ((i * 37) % 35)}%` }} />
+            <span className={`${s.skeleton} ${s.skelLine} ${s.skelShort}`} />
           </div>
         ))}
       </div>
@@ -68,7 +72,7 @@ export default function PlaylistGrid() {
           <button
             key={p.id}
             className={s.card}
-            onClick={() => void openPlaylist(p.id)}
+            onClick={() => openPlaylist(p.id)}
             aria-label={`${p.name}, ${p.trackCount} tracks`}
           >
             {p.imageUrl ? (
@@ -87,7 +91,9 @@ export default function PlaylistGrid() {
   return (
     <section className={s.root}>
       <div className={s.eyebrow}>
-        YOUR PLAYLISTS{status === 'ready' && playlists.length > 0 ? ` · ${playlists.length}` : ''}
+        YOUR PLAYLISTS
+        {status === 'ready' && playlists.length > 0 ? ` · ${playlists.length}` : ''}
+        {loading && <span className={s.loadingDots}> · LOADING</span>}
       </div>
       <label className={s.srOnly} htmlFor="playlist-search">
         Search playlists

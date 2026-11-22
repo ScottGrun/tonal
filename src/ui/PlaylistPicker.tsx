@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useStore } from '../state/store';
 import s from './PlaylistPicker.module.css';
 
@@ -12,7 +13,8 @@ const Cover = ({ url, size }: { url: string | null; size: number }) =>
 export default function PlaylistPicker() {
   const playlists = useStore((st) => st.playlists);
   const activeId = useStore((st) => st.activePlaylistId);
-  const openPlaylist = useStore((st) => st.openPlaylist);
+  const navigate = useNavigate();
+  const openPlaylist = (id: string) => navigate(`/playlist/${id}`);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const active = playlists.find((p) => p.id === activeId) ?? null;
@@ -50,7 +52,7 @@ export default function PlaylistPicker() {
                 className={`${s.item} ${p.id === activeId ? s.current : ''}`}
                 onClick={() => {
                   setOpen(false);
-                  void openPlaylist(p.id);
+                  openPlaylist(p.id);
                 }}
               >
                 <Cover url={p.imageUrl} size={32} />

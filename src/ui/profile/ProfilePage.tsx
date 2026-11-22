@@ -46,14 +46,14 @@ export default function ProfilePage() {
 
   const tune = () => {
     setReference(track.id);
-    navigate('/');
+    navigate(activePlaylistId ? `/playlist/${activePlaylistId}` : '/');
   };
 
   return (
     <div className={styles.page}>
       <TopBar
         left={
-          <Link to="/" className={styles.back}>
+          <Link to={activePlaylistId ? `/playlist/${activePlaylistId}` : "/"} className={styles.back}>
             ← {playlistName}
           </Link>
         }

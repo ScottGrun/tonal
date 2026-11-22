@@ -6,7 +6,7 @@ A Spotify playlist sound tuner. Sign in with Spotify, open one of your playlists
 >
 > **But you can run it yourself.** Clone the repo, create your own free Spotify developer app, put its client ID in `.env`, and it works for your account in a few minutes. See [Running it yourself](#running-it-yourself).
 
-Live (allowlisted accounts only): https://scotts-projects-tonal.pages.dev
+Live (allowlisted accounts only): https://tonal.scottgrunerud.com
 
 ![TONAL tune screen](docs/screenshot.png)
 
