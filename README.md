@@ -18,7 +18,6 @@ Live (allowlisted accounts only): https://tonal.scottgrunerud.com
 - **Reference track.** Right-click a track and use it as a reference: tracks are ranked by similarity (0-100) and the faders jump to the range of its closest matches.
 - **Track table.** Virtualised, sortable, searchable. In genre mode the sound columns are replaced by each track's genres.
 - **Playback.** Full-track playback in the browser with previous/next and autoplay through the table as shown (Spotify Premium only).
-- **Visualizer.** A VIZ tab swaps the faders for a glowing amber screen: a 32-band LED spectrum analyzer or a zooming tunnel, timed to the playing track's tempo and energy.
 - **Liked Songs.** A small plus in the player saves the playing track to your Liked Songs.
 - **Track profile.** A per-track page with its sound profile.
 - **Save.** Writes the matching tracks to a new private playlist on your account.

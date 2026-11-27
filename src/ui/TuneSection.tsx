@@ -3,13 +3,11 @@ import { CHANNELS } from '../domain';
 import { useStore } from '../state/store';
 import Fader from './Fader';
 import GenrePanel from './GenrePanel';
-import Visualizer from './viz/Visualizer';
 import s from './TuneSection.module.css';
 
 const TABS = [
   { id: 'sound', label: 'SOUND' },
   { id: 'genre', label: 'GENRE' },
-  { id: 'viz', label: 'VIZ' },
 ] as const;
 
 export default function TuneSection() {
@@ -71,22 +69,14 @@ export default function TuneSection() {
         </button>
       </div>
       <div role="tabpanel" id={`tune-panel-${tab}`} aria-labelledby={`tune-tab-${tab}`}>
-        {tab === 'genre' ? (
-          <GenrePanel />
-        ) : (
-          // Faders stay mounted (hidden under VIZ) so the panel keeps exactly the fader bank's size.
-          <div className={s.stack}>
-            <div className={s.grid} style={tab === 'viz' ? { visibility: 'hidden' } : undefined} inert={tab === 'viz'}>
-              {CHANNELS.map((c) => (
-                <Fader key={c} channel={c} />
-              ))}
-            </div>
-            {tab === 'viz' && (
-              <div className={s.vizSlot}>
-                <Visualizer />
-              </div>
-            )}
+        {tab === 'sound' ? (
+          <div className={s.grid}>
+            {CHANNELS.map((c) => (
+              <Fader key={c} channel={c} />
+            ))}
           </div>
+        ) : (
+          <GenrePanel />
         )}
       </div>
     </section>
