@@ -2,7 +2,8 @@ const AUTH_URL = 'https://accounts.spotify.com/authorize';
 const TOKEN_URL = 'https://accounts.spotify.com/api/token';
 const SCOPES =
   'playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public ' +
-  'streaming user-read-email user-read-private user-modify-playback-state';
+  'streaming user-read-email user-read-private user-modify-playback-state ' +
+  'user-library-read user-library-modify';
 const PLAYBACK_SCOPES = ['streaming', 'user-modify-playback-state'];
 
 const K_TOKENS = 'tonal.tokens';
@@ -161,6 +162,11 @@ export function isLoggedIn(): boolean {
 }
 
 /** True when the stored session was granted the scopes needed for in-browser playback. */
+export function hasLibraryScopes(): boolean {
+  const granted = new Set((readTokens()?.scope ?? '').split(/\s+/));
+  return granted.has('user-library-read') && granted.has('user-library-modify');
+}
+
 export function hasPlaybackScopes(): boolean {
   const granted = new Set((readTokens()?.scope ?? '').split(/\s+/));
   return PLAYBACK_SCOPES.every((sc) => granted.has(sc));

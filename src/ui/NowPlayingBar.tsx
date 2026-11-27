@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { setQueueProvider, usePlayer } from '../player/store';
+import { isTrackSaved, setTrackSaved } from '../spotify/api';
+import { hasLibraryScopes, login } from '../spotify/auth';
 import { getVisibleTracks, useStore, useVisibleTracks } from '../state/store';
 import s from './NowPlayingBar.module.css';
 
@@ -148,9 +150,59 @@ export default function NowPlayingBar() {
           <rect x="9" y="1" width="2" height="10" />
         </svg>
       </button>
+      <LikeButton key={track.id} id={track.id} />
       <Progress />
       <Volume />
     </div>
+  );
+}
+
+/** Tiny plus-in-a-circle that saves the playing track to Liked Songs (tick when saved; click again to remove). */
+function LikeButton({ id }: { id: string }) {
+  const canLike = hasLibraryScopes();
+  const [saved, setSaved] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!canLike) return;
+    let live = true;
+    isTrackSaved(id).then((v) => live && setSaved(v)).catch(() => live && setSaved(false));
+    return () => {
+      live = false;
+    };
+  }, [id, canLike]);
+  const onClick = async () => {
+    if (!canLike) return void login();
+    if (busy || saved === null) return;
+    const want = !saved;
+    setBusy(true);
+    setSaved(want);
+    try {
+      await setTrackSaved(id, want);
+    } catch {
+      setSaved(!want);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const label = !canLike ? 'Sign in again to save songs' : saved ? 'Remove from Liked Songs' : 'Save to Liked Songs';
+  return (
+    <button
+      type="button"
+      className={`${s.like} ${saved ? s.liked : ''}`}
+      aria-label={label}
+      title={label}
+      aria-pressed={canLike ? saved === true : undefined}
+      onClick={() => void onClick()}
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.3" fill={saved ? 'currentColor' : 'none'} />
+        {saved ? (
+          <path d="M5.2 8.2l1.9 1.9 3.8-4" stroke="var(--like-check)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        ) : (
+          <path d="M8 5.3v5.4M5.3 8h5.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+        )}
+      </svg>
+    </button>
   );
 }
 

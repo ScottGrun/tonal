@@ -234,3 +234,31 @@
     text-decoration: none;
   }
 }
+
+/* Save to Liked Songs: a tiny plus in a circle; filled with a tick once saved. */
+.like {
+  --like-check: var(--surface-strong);
+  width: 32px;
+  height: 32px;
+  flex: none;
+  margin-left: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--on-dark-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 120ms ease-out, transform 120ms ease-out;
+}
+.like:hover {
+  color: var(--on-surface-strong);
+}
+.like:active {
+  transform: scale(0.9);
+}
+.liked,
+.liked:hover {
+  color: var(--accent-hi);
+}

@@ -1,0 +1,311 @@
+.root {
+  --v-capA: #f7f3ec;
+  --v-capB: #ddd5c7;
+  --v-capShadow: 0 2px 3px rgba(60, 40, 20, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --v-hi: #ffffff;
+  --amber: oklch(0.8 0.16 62);
+  --amber-dim: oklch(0.64 0.11 58);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+:global([data-theme='dark']) .root {
+  --v-capA: #3a352d;
+  --v-capB: #2a2620;
+  --v-capShadow: 0 2px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --v-hi: rgba(255, 255, 255, 0.06);
+}
+.screen {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #1a1512, #0d0a08);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), 0 1px 0 var(--v-hi);
+}
+.header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--amber);
+  text-shadow: 0 0 6px oklch(0.72 0.18 55 / 0.8);
+}
+.headTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.headMeta {
+  flex: none;
+}
+.idle {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--amber);
+  text-shadow: 0 0 6px oklch(0.72 0.18 55 / 0.8);
+  pointer-events: none;
+}
+
+/* BARS */
+.barsWrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bars {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(32, minmax(0, 1fr));
+  gap: 5px;
+}
+.band {
+  position: relative;
+  min-width: 0;
+}
+.cells,
+.lit {
+  position: absolute;
+  inset: 0;
+}
+.cells {
+  background: repeating-linear-gradient(to top, oklch(0.64 0.11 58 / 0.13) 0 7px, transparent 7px 10px);
+}
+.lvl {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 4px oklch(0.72 0.18 55 / 0.75));
+  animation-name: lvl;
+  animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+  animation-iteration-count: infinite;
+}
+.lit {
+  background: repeating-linear-gradient(to top, oklch(0.8 0.16 62) 0 7px, transparent 7px 10px);
+}
+.hot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 20%;
+  background: repeating-linear-gradient(to bottom, oklch(0.68 0.18 30) 0 7px, transparent 7px 10px);
+}
+.peak {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  margin-top: -6px;
+  background: oklch(0.86 0.12 70);
+  box-shadow: 0 0 6px oklch(0.72 0.18 55 / 0.9);
+  animation-name: peak;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  animation-iteration-count: infinite;
+}
+.axis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--amber-dim);
+}
+@keyframes lvl {
+  0% {
+    clip-path: inset(var(--hi) 0 0 0);
+  }
+  18% {
+    clip-path: inset(var(--mid) 0 0 0);
+  }
+  100% {
+    clip-path: inset(var(--lo) 0 0 0);
+  }
+}
+@keyframes peak {
+  0%,
+  30% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(var(--fall));
+  }
+}
+
+/* TUNNEL */
+.tunnel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tunnelCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.zoom {
+  position: absolute;
+  width: min(60%, 260px);
+  aspect-ratio: 1;
+  border-radius: 26px;
+  border: 2px solid oklch(0.8 0.16 62);
+  box-shadow: 0 0 10px oklch(0.72 0.18 55 / 0.8), inset 0 0 10px oklch(0.72 0.18 55 / 0.5);
+  animation-name: zoom;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+  animation-iteration-count: infinite;
+}
+.dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: oklch(0.9 0.1 75);
+  box-shadow: 0 0 16px 4px oklch(0.72 0.18 55 / 0.9);
+}
+.flash {
+  position: absolute;
+  inset: 0;
+  background: oklch(0.8 0.16 62);
+  animation-name: flash;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+.marqueeBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38px;
+  background: rgba(13, 10, 8, 0.82);
+  border-top: 1px solid oklch(0.64 0.11 58 / 0.3);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.marquee {
+  display: flex;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--amber);
+  text-shadow: 0 0 6px oklch(0.72 0.18 55 / 0.8);
+  animation: marquee 14s linear infinite;
+}
+.marqueeItem {
+  padding-right: 60px;
+}
+@keyframes zoom {
+  0% {
+    transform: scale(0.04) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.4) rotate(var(--twist));
+    opacity: 0.15;
+  }
+}
+@keyframes flash {
+  0% {
+    opacity: 0.16;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.paused * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lvl,
+  .peak,
+  .zoom,
+  .flash,
+  .marquee {
+    animation: none;
+  }
+}
+
+/* Mode keys */
+.keys {
+  display: flex;
+  gap: 8px;
+}
+.key {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.keyOn {
+  background: #1f1c18;
+  color: var(--amber);
+  text-shadow: 0 0 6px oklch(0.72 0.18 55 / 0.8);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+.keyOff {
+  background: linear-gradient(180deg, var(--v-capA), var(--v-capB));
+  color: var(--text);
+  box-shadow: var(--v-capShadow);
+}
+.key:focus-visible {
+  outline: 2px solid oklch(0.68 0.16 50);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .key {
+    height: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .screen {
+    padding: 12px;
+  }
+  .bars {
+    gap: 2px;
+  }
+}

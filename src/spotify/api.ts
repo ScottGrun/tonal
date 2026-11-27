@@ -303,3 +303,14 @@ export async function getArtistGenres(
   }
   return out;
 }
+
+/** Whether a track is in the user's Liked Songs. */
+export async function isTrackSaved(id: string): Promise<boolean> {
+  const r = await request<boolean[]>('/me/tracks/contains', { query: { ids: id } });
+  return Array.isArray(r) && r[0] === true;
+}
+
+/** Add to (or remove from) the user's Liked Songs. */
+export async function setTrackSaved(id: string, saved: boolean): Promise<void> {
+  await request<void>('/me/tracks', { method: saved ? 'PUT' : 'DELETE', query: { ids: id } });
+}

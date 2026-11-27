@@ -29,6 +29,8 @@ const setLastPlaylistId = (id: string | null) => {
 
 type Status = 'idle' | 'loading' | 'ready' | 'error';
 
+export type FilterTab = 'sound' | 'genre' | 'viz';
+
 export interface TonalState {
   user: { id: string; displayName: string } | null;
   playlists: PlaylistSummary[];
@@ -69,8 +71,8 @@ export interface TonalState {
   /** View filter on the table only; never affects faders or what gets saved. */
   searchQuery: string;
   setSearch: (q: string) => void;
-  filterTab: 'sound' | 'genre';
-  setFilterTab: (tab: 'sound' | 'genre') => void;
+  filterTab: FilterTab;
+  setFilterTab: (tab: FilterTab) => void;
   /** Refine: each tab filters only the tracks the other tab kept; the rest are hidden. */
   refine: boolean;
   setRefine: (v: boolean) => void;
@@ -110,7 +112,7 @@ const initial = {
   referenceTrackId: null,
   sortKey: 'index' as SortKey,
   searchQuery: '',
-  filterTab: 'sound' as 'sound' | 'genre',
+  filterTab: 'sound' as FilterTab,
   refine: readRefine(),
   excluded: new Set<string>(),
   genreFilter: EMPTY_GENRE_FILTER,
@@ -466,14 +468,14 @@ export const useMatchingTracks = (): Track[] =>
  * Returns the in-scope tracks (the input array itself when refine is off). Only the inputs the
  * active base depends on are passed through, so unrelated edits keep the same reference.
  */
-const getScope = memo((tracks: Track[], refine: boolean, tab: 'sound' | 'genre', ranges: Ranges | null, genre: GenreFilter): Track[] => {
+const getScope = memo((tracks: Track[], refine: boolean, tab: FilterTab, ranges: Ranges | null, genre: GenreFilter): Track[] => {
   if (!refine) return tracks;
-  if (tab === 'sound') return tracks.filter((t) => passesGenre(t, genre));
+  if (tab !== 'genre') return tracks.filter((t) => passesGenre(t, genre));
   return ranges ? tracks.filter((t) => passes(t, ranges, NO_EXCLUDED)) : tracks;
 });
 const NO_EXCLUDED = new Set<string>();
 const scopeArgs = (s: TonalState) =>
-  [s.tracks, s.refine, s.filterTab, s.refine && s.filterTab === 'genre' ? s.ranges : null, s.refine && s.filterTab === 'sound' ? s.genreFilter : EMPTY_GENRE_FILTER] as const;
+  [s.tracks, s.refine, s.filterTab, s.refine && s.filterTab === 'genre' ? s.ranges : null, s.refine && s.filterTab !== 'genre' ? s.genreFilter : EMPTY_GENRE_FILTER] as const;
 
 /** Tracks the active tab's filter operates on: all tracks, or (refine) those kept by the other tab. */
 export const useScopeTracks = (): Track[] => {
@@ -481,7 +483,7 @@ export const useScopeTracks = (): Track[] => {
   const refine = useStore((s) => s.refine);
   const tab = useStore((s) => s.filterTab);
   const ranges = useStore((s) => (s.refine && s.filterTab === 'genre' ? s.ranges : null));
-  const genre = useStore((s) => (s.refine && s.filterTab === 'sound' ? s.genreFilter : EMPTY_GENRE_FILTER));
+  const genre = useStore((s) => (s.refine && s.filterTab !== 'genre' ? s.genreFilter : EMPTY_GENRE_FILTER));
   return getScope(tracks, refine, tab, ranges, genre);
 };
 

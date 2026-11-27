@@ -18,6 +18,8 @@ Live (allowlisted accounts only): https://tonal.scottgrunerud.com
 - **Reference track.** Right-click a track and use it as a reference: tracks are ranked by similarity (0-100) and the faders jump to the range of its closest matches.
 - **Track table.** Virtualised, sortable, searchable. In genre mode the sound columns are replaced by each track's genres.
 - **Playback.** Full-track playback in the browser with previous/next and autoplay through the table as shown (Spotify Premium only).
+- **Visualizer.** A VIZ tab swaps the faders for a glowing amber screen: a 32-band LED spectrum analyzer or a zooming tunnel, timed to the playing track's tempo and energy.
+- **Liked Songs.** A small plus in the player saves the playing track to your Liked Songs.
 - **Track profile.** A per-track page with its sound profile.
 - **Save.** Writes the matching tracks to a new private playlist on your account.
 - Light and dark themes.
@@ -30,7 +32,7 @@ TONAL is a static single-page app. There is no application backend and no databa
 
 Spotify **Authorization Code with PKCE**, done entirely in the browser. There is no client secret. Tokens are kept in the browser's `localStorage` and refreshed when they expire; TONAL never sees your password.
 
-Scopes requested: `playlist-read-private`, `playlist-read-collaborative`, `playlist-modify-private`, `playlist-modify-public` (read your playlists, save the new one), and `streaming`, `user-read-email`, `user-read-private`, `user-modify-playback-state` (in-browser playback).
+Scopes requested: `playlist-read-private`, `playlist-read-collaborative`, `playlist-modify-private`, `playlist-modify-public` (read your playlists, save the new one), and `streaming`, `user-read-email`, `user-read-private`, `user-modify-playback-state` (in-browser playback), and `user-library-read`, `user-library-modify` (the save-to-Liked-Songs button).
 
 The Spotify app behind the live site is in Spotify's Development Mode, so only accounts the owner has added to its allowlist can sign in. To use it yourself, run your own copy with your own Spotify app (see below).
 
