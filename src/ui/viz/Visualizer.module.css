@@ -187,14 +187,6 @@
   background: oklch(0.9 0.1 75);
   box-shadow: 0 0 16px 4px oklch(0.72 0.18 55 / 0.9);
 }
-.flash {
-  position: absolute;
-  inset: 0;
-  background: oklch(0.8 0.16 62);
-  animation-name: flash;
-  animation-timing-function: ease-out;
-  animation-iteration-count: infinite;
-}
 .marqueeBar {
   position: absolute;
   left: 0;
@@ -234,15 +226,6 @@
     opacity: 0.15;
   }
 }
-@keyframes flash {
-  0% {
-    opacity: 0.16;
-  }
-  25%,
-  100% {
-    opacity: 0;
-  }
-}
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -259,7 +242,6 @@
   .lvl,
   .peak,
   .zoom,
-  .flash,
   .marquee {
     animation: none;
   }

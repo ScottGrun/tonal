@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { usePlayer } from '../../player/store';
 import { useStore } from '../../state/store';
+import type { AudioFeatures } from '../../domain/types';
 import s from './Visualizer.module.css';
 
 type Mode = 'bars' | 'tunnel';
@@ -64,27 +65,47 @@ interface Band {
   fall: number;
 }
 
-function makeBands(seedId: string, energy: number, beat: number): Band[] {
+const clamp01 = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : d);
+
+/**
+ * A per-track spectrum profile. The overall shape comes from the track's sound data (danceable/energetic
+ * tracks are bass-heavy, bright non-acoustic tracks have hot highs, vocal/melodic tracks bump the mids,
+ * loud tracks sit higher), then a seeded contour of three random waves makes every track distinct.
+ * Rhythm also varies: highs tick on the half beat for danceable tracks, some bands breathe every two beats.
+ */
+function makeBands(seedId: string, f: AudioFeatures | undefined, beat: number): Band[] {
   let seed = hashId(seedId);
   const rnd = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  const phase = rnd() * 6;
+  const energy = clamp01(f?.energy, 0.6);
+  const dance = clamp01(f?.danceability, 0.5);
+  const acoustic = clamp01(f?.acousticness, 0.3);
+  const instr = clamp01(f?.instrumentalness, 0.2);
+  const loud = clamp01(f ? (f.loudness + 30) / 30 : undefined, 0.7);
+  const bass = 0.45 + dance * 0.35 + energy * 0.2;
+  const highs = 0.15 + energy * 0.45 * (1 - acoustic * 0.7);
+  const midAt = 0.25 + rnd() * 0.45;
+  const midAmp = 0.15 + (1 - instr) * 0.25 * rnd() + acoustic * 0.15;
+  const waves = [0, 1, 2].map(() => ({ k: 1 + rnd() * 6, p: rnd() * Math.PI * 2, a: 0.06 + rnd() * 0.12 }));
+  const level = 0.5 + loud * 0.3 + energy * 0.2;
   return Array.from({ length: 32 }, (_, i) => {
     const x = i / 31;
-    const shape = 0.95 - 0.55 * x + 0.12 * Math.sin(i * 0.9 + phase);
-    const top = Math.min(0.97, Math.max(0.2, shape * (0.55 + energy * 0.45) + 0.08 * rnd()));
+    let shape = bass * (1 - x) ** 1.6 + highs * x ** 1.3 + midAmp * Math.exp(-(((x - midAt) / 0.16) ** 2));
+    for (const w of waves) shape += w.a * Math.sin(x * w.k * Math.PI + w.p);
+    const top = Math.min(0.97, Math.max(0.12, (0.2 + shape) * level + 0.1 * (rnd() - 0.5)));
     const hi = Math.round((1 - top) * 100);
-    const lo = Math.round(Math.min(96, hi + 25 + 40 * rnd()));
-    const half = x > 0.55;
+    const lo = Math.round(Math.min(97, hi + 15 + (30 + (1 - energy) * 25) * rnd()));
+    const r = rnd();
+    const dur = x > 0.55 && dance > 0.55 ? beat / 2 : r < 0.18 ? beat * 2 : beat;
     return {
       hi,
       lo,
       mid: Math.round(hi + (lo - hi) * 0.25),
-      dur: +(half ? beat / 2 : beat).toFixed(4),
-      stagger: +(rnd() * 0.06).toFixed(3),
-      fall: Math.round(40 + 60 * rnd()),
+      dur: +dur.toFixed(4),
+      stagger: +(rnd() * 0.08).toFixed(3),
+      fall: Math.round(30 + 70 * rnd()),
     };
   });
 }
@@ -115,7 +136,8 @@ export default function Visualizer() {
     }
   };
 
-  const bands = useMemo(() => makeBands(trackId, energy, beat), [trackId, energy, beat]);
+  const features = full?.features ?? undefined;
+  const bands = useMemo(() => makeBands(trackId, features, beat), [trackId, features, beat]);
   const span = beat * RINGS;
   const twist = Math.round(15 + energy * 75);
 
@@ -182,11 +204,6 @@ export default function Visualizer() {
             </div>
             {playing && (
               <>
-                <div
-                  className={s.flash}
-                  aria-hidden="true"
-                  style={{ animationDuration: `${beat.toFixed(4)}s`, animationDelay: `${(-mod(sync, beat)).toFixed(3)}s` }}
-                />
                 <div className={s.marqueeBar} aria-hidden="true">
                   <div className={s.marquee}>
                     {[0, 1].map((k) => (
